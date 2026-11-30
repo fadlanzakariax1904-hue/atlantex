@@ -70,7 +70,7 @@ dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
 <section id="login">
   <h2>Admin Atlantex</h2>
   <p>Masukkan password admin.</p>
-  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <input id="un" type="text" placeholder="Username" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
   <button class="btn" id="btnLogin" type="button">Masuk</button>
   <div class="err" id="loginErr"></div>
 </section>
@@ -113,14 +113,14 @@ const API='https://script.google.com/macros/s/AKfycbyT3THlHZV8AYpmoDDU1UCFg9kIDA
 const PENAWARAN_URL=''; /* tempel link web app penawaran di sini */
 const SHOW='TAMPILKAN',HIDE='SEMBUNYIKAN';
 const KEY='atx_admin_pw';
-let pass=sessionStorage.getItem(KEY)||'',headers=[],rows=[],editing=null;
+let user=sessionStorage.getItem(KEY+'_u')||'',pass=sessionStorage.getItem(KEY)||'',headers=[],rows=[],editing=null;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)}
 
 async function call(body){
-  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({password:pass,...body})});
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({username:user,password:pass,...body})});
   const d=await r.json();
   if(!d.success)throw new Error(d.error||'Gagal');
   return d;
@@ -225,7 +225,7 @@ async function enter(){
   const b=$('#btnLogin');b.disabled=true;b.textContent='Memeriksa…';
   try{
     await load();
-    sessionStorage.setItem(KEY,pass);
+    sessionStorage.setItem(KEY,pass);sessionStorage.setItem(KEY+'_u',user);
     $('#login').classList.add('hide');$('#app').classList.remove('hide');
   }catch(err){
     pass='';sessionStorage.removeItem(KEY);
@@ -233,7 +233,7 @@ async function enter(){
   }
   b.disabled=false;b.textContent='Masuk';
 }
-$('#btnLogin').onclick=()=>{pass=$('#pw').value;if(pass)enter()};
+$('#btnLogin').onclick=()=>{user=$('#un').value;pass=$('#pw').value;if(user&&pass)enter()};
 $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnLogin').click()});
 if(pass)enter();
 </script>
