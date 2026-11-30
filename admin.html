@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Atlantex</title>
+<style>
+:root{--ink:#28315a;--ink2:#1e2648;--bg:#f0f1f7;--line:#dfe2ed;--muted:#626982;--ok:#2e7d5b;--bad:#b3392f;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#202923;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.hide{display:none!important}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:var(--ink);color:#fff}
+header h1{margin:0 auto 0 0;font-size:17px;font-weight:700;letter-spacing:.04em}
+.btn{min-height:40px;padding:8px 14px;border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer;font-weight:600}
+.btn:hover{background:var(--ink2)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:#e4e7f4}
+header .btn{border-color:#aeb7d8;background:transparent}
+header .btn:hover{background:rgba(255,255,255,.12)}
+header .btn.main{background:#d9dff5;color:var(--ink);border-color:#d9dff5}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.bar input,.bar select{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.bar input{flex:1;min-width:200px}
+.count{align-self:center;color:var(--muted);font-size:13px}
+.wrapt{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#f7f8fc;color:var(--muted);font-size:12px;font-weight:700}
+tr:last-child td{border-bottom:0}
+tr.off td{opacity:.55}
+.thumb{width:44px;height:55px;object-fit:cover;border-radius:4px;background:var(--ink);display:block}
+.nm b{display:block}.nm small{color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;background:#e7eaf6;font-size:12px;font-weight:700}
+.disc{color:var(--bad);font-weight:700}
+.sw{position:relative;width:42px;height:24px;display:inline-block}
+.sw input{opacity:0;width:100%;height:100%;margin:0;position:absolute;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:#c3c8da;border-radius:99px;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}
+.sw input:checked+i::after{transform:translateX(18px)}
+.acts{display:flex;gap:6px;white-space:nowrap}
+.empty{padding:34px;text-align:center;color:var(--muted)}
+#login{max-width:340px;margin:14vh auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:10px}
+#login h2{margin:0 0 4px;color:var(--ink)}
+#login p{margin:0 0 16px;color:var(--muted)}
+#login input{width:100%;min-height:44px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:6px}
+#login .btn{width:100%}
+.err{color:var(--bad);min-height:20px;margin-top:8px;font-size:13px}
+dialog{width:min(560px,94vw);padding:0;border:0;border-radius:10px;box-shadow:0 20px 60px rgba(20,26,56,.35)}
+dialog::backdrop{background:rgba(40,49,90,.45)}
+dialog form{padding:22px}
+dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.fg label.full{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-weight:400;color:#202923;background:#fff}
+.fg textarea{min-height:70px;resize:vertical}
+.dbar{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:var(--ink);color:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
+#toast.show{opacity:1}
+@media(max-width:560px){.fg{grid-template-columns:1fr}main{padding:12px}}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <h2>Admin Atlantex</h2>
+  <p>Masukkan password admin.</p>
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" id="btnLogin" type="button">Masuk</button>
+  <div class="err" id="loginErr"></div>
+</section>
+
+<div id="app" class="hide">
+  <header>
+    <h1>ATLANTEX · ADMIN</h1>
+    <button class="btn main" id="btnAdd" type="button">+ Tambah produk</button>
+    <button class="btn" id="btnOffer" type="button">Buat penawaran</button>
+    <button class="btn" id="btnReload" type="button">Muat ulang</button>
+    <button class="btn" id="btnLogout" type="button">Keluar</button>
+  </header>
+  <main>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Cari kode, nama, kategori, warna…">
+      <select id="fStatus"><option value="">Semua status</option><option value="TAMPIL">Tampil di web</option><option value="SEMBUNYI">Disembunyikan</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="wrapt"><table>
+      <thead><tr><th></th><th>Produk</th><th>Kategori</th><th>Harga</th><th>Diskon</th><th>Pasokan</th><th>Tampil</th><th></th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table><div class="empty hide" id="empty">Belum ada produk. Klik “Tambah produk”.</div></div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h2 id="dTitle">Produk</h2>
+    <div class="fg" id="fields"></div>
+    <div class="dbar">
+      <button class="btn ghost" type="button" id="dCancel">Batal</button>
+      <button class="btn" type="submit" id="dSave">Simpan</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbyT3THlHZV8AYpmoDDU1UCFg9kIDAOg2BQj69t8iqQPMN6PaH75bJC4hfzOFNBfdp8b/exec';
+const PENAWARAN_URL=''; /* tempel link web app penawaran di sini */
+const SHOW='TAMPILKAN',HIDE='SEMBUNYIKAN';
+const KEY='atx_admin_pw';
+let pass=sessionStorage.getItem(KEY)||'',headers=[],rows=[],editing=null;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)}
+
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({password:pass,...body})});
+  const d=await r.json();
+  if(!d.success)throw new Error(d.error||'Gagal');
+  return d;
+}
+
+function driveThumb(u){
+  u=String(u||'').trim();if(!u)return'';
+  const m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/);
+  return m?'https://drive.google.com/thumbnail?id='+m[1]+'&sz=w200':u;
+}
+
+async function load(){
+  const d=await call({action:'list'});
+  headers=d.headers;rows=d.products;render();
+}
+
+function render(){
+  const q=$('#q').value.toLowerCase().trim(),fs=$('#fStatus').value;
+  const list=rows.filter(p=>{
+    const on=String(p['Status Publikasi']).toUpperCase()===SHOW;
+    if(fs==='TAMPIL'&&!on)return false;
+    if(fs==='SEMBUNYI'&&on)return false;
+    return !q||[p['Kode Variasi'],p['Nama Produk'],p['Kategori'],p['Warna'],p['Motif']].join(' ').toLowerCase().includes(q);
+  });
+  $('#count').textContent=list.length+' dari '+rows.length+' produk';
+  $('#empty').classList.toggle('hide',list.length>0);
+  $('#tb').innerHTML=list.map(p=>{
+    const on=String(p['Status Publikasi']).toUpperCase()===SHOW;
+    const th=driveThumb(p['Link Foto']);
+    const dc=parseFloat(String(p['Diskon']||'').replace(',','.'))||0;
+    return `<tr class="${on?'':'off'}" data-row="${p._row}">
+      <td>${th?`<img class="thumb" src="${esc(th)}" alt="" loading="lazy">`:'<div class="thumb"></div>'}</td>
+      <td class="nm"><b>${esc(p['Nama Produk'])}</b><small>${esc(p['Kode Variasi'])} · ${esc([p['Warna'],p['Motif']].filter(Boolean).join(' / '))}</small></td>
+      <td>${esc(p['Kategori'])}</td>
+      <td>${esc(p['Harga'])}</td>
+      <td>${dc>0?`<span class="disc">${dc}%</span>`:'–'}</td>
+      <td><span class="tag">${esc(p['Model Pasokan']||'CEK')}</span></td>
+      <td><label class="sw"><input type="checkbox" data-act="tog" ${on?'checked':''} aria-label="Tampilkan di web"><i></i></label></td>
+      <td class="acts"><button class="btn ghost sm" data-act="edit" type="button">Ubah</button><button class="btn ghost sm" data-act="del" type="button">Hapus</button></td>
+    </tr>`}).join('');
+}
+
+function fieldHtml(h,val){
+  const v=esc(val??'');
+  if(h==='Model Pasokan')return `<label>${h}<select name="${esc(h)}">${['STOCK','PO','CEK'].map(o=>`<option ${String(val||'CEK').toUpperCase()===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  if(h==='Status Publikasi')return `<label>${h}<select name="${esc(h)}">${[SHOW,HIDE].map(o=>`<option ${String(val||SHOW).toUpperCase()===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+  if(h==='Deskripsi')return `<label class="full">${h}<textarea name="${esc(h)}">${v}</textarea></label>`;
+  if(h==='Diskon')return `<label>Diskon (%)<input name="${esc(h)}" inputmode="decimal" value="${v}" placeholder="0"></label>`;
+  if(h==='Link Foto')return `<label class="full">${h}<input name="${esc(h)}" value="${v}" placeholder="Link Google Drive atau URL gambar"></label>`;
+  return `<label>${esc(h)}<input name="${esc(h)}" value="${v}"></label>`;
+}
+
+function openForm(p){
+  editing=p||null;
+  $('#dTitle').textContent=p?'Ubah produk':'Tambah produk';
+  $('#fields').innerHTML=headers.map(h=>fieldHtml(h,p?p[h]:(h===('Status Publikasi')?SHOW:''))).join('');
+  $('#dlg').showModal();
+}
+
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const data={};
+  new FormData($('#frm')).forEach((v,k)=>{
+    if(!editing||String(editing[k]??'')!==v)data[k]=v;
+  });
+  if(editing&&!Object.keys(data).length){$('#dlg').close();return}
+  if(editing)data._row=editing._row;
+  const b=$('#dSave');b.disabled=true;b.textContent='Menyimpan…';
+  try{await call({action:'save',data});$('#dlg').close();toast('Tersimpan');await load()}
+  catch(err){toast(err.message)}
+  b.disabled=false;b.textContent='Simpan';
+});
+$('#dCancel').onclick=()=>$('#dlg').close();
+
+$('#tb').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-act]');if(!btn)return;
+  const tr=btn.closest('tr'),p=rows.find(r=>r._row==tr.dataset.row);if(!p)return;
+  if(btn.dataset.act==='edit')openForm(p);
+  if(btn.dataset.act==='del'){
+    if(!confirm('Hapus produk "'+p['Nama Produk']+'" dari Sheet? Tidak bisa dibatalkan.'))return;
+    try{await call({action:'delete',row:p._row});toast('Dihapus');await load()}catch(err){toast(err.message)}
+  }
+});
+$('#tb').addEventListener('change',async e=>{
+  if(e.target.dataset.act!=='tog')return;
+  const tr=e.target.closest('tr'),p=rows.find(r=>r._row==tr.dataset.row);if(!p)return;
+  const val=e.target.checked?SHOW:HIDE,old=p['Status Publikasi'];
+  p['Status Publikasi']=val;tr.classList.toggle('off',!e.target.checked);
+  try{await call({action:'save',data:{_row:p._row,'Status Publikasi':val}});toast(e.target.checked?'Ditampilkan':'Disembunyikan')}
+  catch(err){p['Status Publikasi']=old;render();toast(err.message)}
+});
+
+$('#q').addEventListener('input',render);
+$('#fStatus').addEventListener('change',render);
+$('#btnAdd').onclick=()=>openForm(null);
+$('#btnReload').onclick=async()=>{try{await load();toast('Dimuat ulang')}catch(err){toast(err.message)}};
+$('#btnOffer').onclick=()=>{PENAWARAN_URL?window.open(PENAWARAN_URL,'_blank','noopener'):toast('Isi PENAWARAN_URL di admin.html')};
+$('#btnLogout').onclick=()=>{sessionStorage.removeItem(KEY);pass='';location.reload()};
+
+async function enter(){
+  $('#loginErr').textContent='';
+  const b=$('#btnLogin');b.disabled=true;b.textContent='Memeriksa…';
+  try{
+    await load();
+    sessionStorage.setItem(KEY,pass);
+    $('#login').classList.add('hide');$('#app').classList.remove('hide');
+  }catch(err){
+    pass='';sessionStorage.removeItem(KEY);
+    $('#loginErr').textContent=err.message==='Password salah'?'Password salah.':'Gagal terhubung: '+err.message;
+  }
+  b.disabled=false;b.textContent='Masuk';
+}
+$('#btnLogin').onclick=()=>{pass=$('#pw').value;if(pass)enter()};
+$('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnLogin').click()});
+if(pass)enter();
+</script>
+</body>
+</html>
