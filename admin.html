@@ -59,6 +59,7 @@ dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
 .fg label.full{grid-column:1/-1}
 .fg input,.fg select,.fg textarea{min-height:40px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-weight:400;color:#202923;background:#fff}
 .fg textarea{min-height:70px;resize:vertical}
+.ph{display:flex;gap:12px;align-items:center}.ph img{width:64px;height:80px;object-fit:cover;border-radius:6px;background:var(--ink)}.ph small{display:block;color:var(--muted);margin-top:4px}
 .dbar{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:var(--ink);color:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 #toast.show{opacity:1}
@@ -169,7 +170,7 @@ function fieldHtml(h,val){
   if(h==='Status Publikasi')return `<label>${h}<select name="${esc(h)}">${[SHOW,HIDE].map(o=>`<option ${String(val||SHOW).toUpperCase()===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
   if(h==='Deskripsi')return `<label class="full">${h}<textarea name="${esc(h)}">${v}</textarea></label>`;
   if(h==='Diskon')return `<label>Diskon (%)<input name="${esc(h)}" inputmode="decimal" value="${v}" placeholder="0"></label>`;
-  if(h==='Link Foto')return `<label class="full">${h}<input name="${esc(h)}" value="${v}" placeholder="Link Google Drive atau URL gambar"></label>`;
+  if(h==='Link Foto')return `<label class="full">Foto produk<div class="ph"><img id="phPrev" src="${esc(driveThumb(val))}" alt="" ${val?'':'style="display:none"'}><div><input type="file" id="phFile" accept="image/*"><small id="phSt"></small></div></div><input type="hidden" name="${esc(h)}" id="phVal" value="${v}"></label>`;
   return `<label>${esc(h)}<input name="${esc(h)}" value="${v}"></label>`;
 }
 
@@ -188,12 +189,39 @@ $('#frm').addEventListener('submit',async e=>{
   });
   if(editing&&!Object.keys(data).length){$('#dlg').close();return}
   if(editing)data._row=editing._row;
+else{
+  const n=(data['Nama Produk']||'').trim().toLowerCase(),w=(data['Warna']||'').trim().toLowerCase();
+  const dup=rows.find(r=>String(r['Nama Produk']).trim().toLowerCase()===n&&String(r['Warna']).trim().toLowerCase()===w);
+  if(dup&&confirm('Produk "'+dup['Nama Produk']+' – '+dup['Warna']+'" sudah ada. Buka untuk diubah saja?')){$('#dlg').close();openForm(dup);return}
+}
   const b=$('#dSave');b.disabled=true;b.textContent='Menyimpan…';
   try{await call({action:'save',data});$('#dlg').close();toast('Tersimpan');await load()}
   catch(err){toast(err.message)}
   b.disabled=false;b.textContent='Simpan';
 });
 $('#dCancel').onclick=()=>$('#dlg').close();
+
+function shrink(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const m=1200,s=Math.min(1,m/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    res(c.toDataURL('image/jpeg',.82).split(',')[1])};
+  img.onerror=()=>rej(new Error('File bukan gambar'));img.src=u})}
+
+$('#fields').addEventListener('change',async e=>{
+  if(e.target.id!=='phFile'||!e.target.files[0])return;
+  const st=$('#phSt'),sv=$('#dSave');
+  st.textContent='Mengunggah…';sv.disabled=true;
+  try{
+    const b64=await shrink(e.target.files[0]);
+    $('#phPrev').src='data:image/jpeg;base64,'+b64;$('#phPrev').style.display='';
+    const nm=document.querySelector('[name="Nama Produk"]')?.value||'foto';
+    const d=await call({action:'upload',name:nm,data:b64});
+    $('#phVal').value=d.url;st.textContent='Foto terunggah ✓';
+  }catch(err){st.textContent='Gagal: '+err.message}
+  sv.disabled=false;
+});
 
 $('#tb').addEventListener('click',async e=>{
   const btn=e.target.closest('[data-act]');if(!btn)return;
