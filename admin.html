@@ -61,6 +61,15 @@ dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
 .fg textarea{min-height:70px;resize:vertical}
 .ph{display:flex;gap:12px;align-items:center}.ph img{width:64px;height:80px;object-fit:cover;border-radius:6px;background:var(--ink)}.ph small{display:block;color:var(--muted);margin-top:4px}
 .dbar{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+dialog.wide{width:min(1000px,96vw)}
+.stu{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:20px}
+.stc{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:84vh}
+.stc h2{margin:0 0 4px;color:var(--ink);font-size:20px}
+.stc label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.stc input,.stc select,.stc textarea{min-height:36px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;font-weight:400;color:#202923;background:#fff}
+.scv{display:flex;align-items:flex-start;justify-content:center;overflow:auto;background:#e4e7f4;border-radius:8px;padding:12px;max-height:84vh}
+.scv canvas{max-width:100%;max-height:80vh;border-radius:4px;box-shadow:0 6px 24px rgba(20,26,56,.3)}
+@media(max-width:760px){.stu{grid-template-columns:1fr}.scv canvas{max-height:60vh}}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:8px;background:var(--ink);color:#fff;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 #toast.show{opacity:1}
 @media(max-width:560px){.fg{grid-template-columns:1fr}main{padding:12px}}
@@ -81,6 +90,7 @@ dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
     <h1>ATLANTEX · ADMIN</h1>
     <button class="btn main" id="btnAdd" type="button">+ Tambah produk</button>
     <button class="btn" id="btnOffer" type="button">Buat penawaran</button>
+<button class="btn" id="btnStudio" type="button">Studio postingan</button>
     <button class="btn" id="btnReload" type="button">Muat ulang</button>
     <button class="btn" id="btnLogout" type="button">Keluar</button>
   </header>
@@ -106,6 +116,25 @@ dialog h2{margin:0 0 16px;color:var(--ink);font-size:20px}
       <button class="btn" type="submit" id="dSave">Simpan</button>
     </div>
   </form>
+</dialog>
+<dialog id="studio" class="wide">
+ <div class="stu">
+  <div class="stc">
+   <h2>Studio postingan</h2>
+   <label>Template<select id="sTpl"><option value="kirim">Pengiriman hari ini</option><option value="produk">Produk / ready stock</option><option value="promo">Promo diskon</option></select></label>
+   <label>Ukuran<select id="sSize"><option value="1920">Story / Reels / TikTok / WA (1080×1920)</option><option value="1350">Feed Instagram (1080×1350)</option></select></label>
+   <label>Foto dari galeri<input type="file" id="sFile" accept="image/*"></label>
+   <label>Isi otomatis dari produk<select id="sProd"></select></label>
+   <label>Judul / nama produk<input id="sT"></label>
+   <label>Baris kedua (tujuan / warna)<input id="sS"></label>
+   <label>Harga<input id="sP" placeholder="mis. 85000"></label>
+   <label>Diskon (%)<input id="sD" inputmode="decimal"></label>
+   <label>Label / catatan (mis. READY STOCK)<input id="sN"></label>
+   <label>Caption<textarea id="sCap" rows="6"></textarea></label>
+   <div class="dbar"><button class="btn ghost" type="button" id="sCopy">Salin caption</button><button class="btn" type="button" id="sDl">Unduh PNG</button><button class="btn ghost" type="button" id="sClose">Tutup</button></div>
+  </div>
+  <div class="scv"><canvas id="cv"></canvas></div>
+ </div>
 </dialog>
 <div id="toast"></div>
 
@@ -245,6 +274,72 @@ $('#q').addEventListener('input',render);
 $('#fStatus').addEventListener('change',render);
 $('#btnAdd').onclick=()=>openForm(null);
 $('#btnReload').onclick=async()=>{try{await load();toast('Dimuat ulang')}catch(err){toast(err.message)}};
+/* ===== STUDIO POSTINGAN ===== */
+const S=id=>document.getElementById(id);
+const logoImg=new Image();logoImg.src='./logoatl.png';logoImg.onload=()=>studioDraw();
+let sPhoto=null;
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function wrapLines(x,t,maxW){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});out.push(line)});return out}
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const num=s=>{const d=String(s||'').replace(/[^\d]/g,'');return d?+d:0};
+function studioDraw(){
+  const c=S('cv'),x=c.getContext('2d'),W=1080,H=+S('sSize').value;c.width=W;c.height=H;
+  const tp=S('sTpl').value,t=S('sT').value.trim(),sub=S('sS').value.trim(),pr=S('sP').value.trim(),dc=parseFloat(S('sD').value)||0,nt=S('sN').value.trim();
+  x.fillStyle='#28315a';x.fillRect(0,0,W,H);
+  if(sPhoto){const r=Math.max(W/sPhoto.width,H/sPhoto.height),w=sPhoto.width*r,h=sPhoto.height*r;x.drawImage(sPhoto,(W-w)/2,(H-h)/2,w,h)}
+  const g=x.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,'rgba(30,38,72,0)');g.addColorStop(.7,'rgba(30,38,72,.92)');g.addColorStop(1,'rgba(30,38,72,.97)');
+  x.fillStyle=g;x.fillRect(0,H*.38,W,H*.62);
+  const gt=x.createLinearGradient(0,0,0,320);gt.addColorStop(0,'rgba(30,38,72,.7)');gt.addColorStop(1,'rgba(30,38,72,0)');x.fillStyle=gt;x.fillRect(0,0,W,320);
+  const story=H>1500,top=story?210:70,bot=story?300:80,M=80;
+  x.fillStyle='#fff';rr(x,M,top,110,110,22);x.fill();
+  if(logoImg.complete&&logoImg.naturalWidth)x.drawImage(logoImg,M+12,top+12,86,86);
+  x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 44px Georgia,serif';x.fillText('ATLANTEX',M+135,top+40);
+  x.font='600 22px Arial,sans-serif';x.fillStyle='#d9dff5';x.fillText('BY UD. SYAEFUL MEKAR',M+137,top+80);
+  const items=[];let badge='';
+  const add=(txt,font,col,lh,gap,strike)=>{if(!txt)return;x.font=font;items.push({lines:wrapLines(x,txt,W-2*M),font,col,lh,gap,strike})};
+  const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const TT='500 90px Georgia,serif',SB='600 40px Arial,sans-serif',CT='600 30px Arial,sans-serif';
+  let cap='';
+  if(tp==='kirim'){
+    badge='PENGIRIMAN HARI INI';
+    add(t||'Pesanan siap dikirim',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
+    add(tgl.toUpperCase(),'800 28px Arial,sans-serif','#aeb7d8',40,22);
+    add(nt||'Terima kasih sudah berbelanja di Atlantex',CT,'#fff',44,18);
+    cap='📦 Pengiriman hari ini\n'+tgl+'\n'+(sub?'Tujuan: '+sub+'\n':'')+(t?t+'\n':'')+'\nTerima kasih sudah berbelanja di Atlantex 🙏\n\n#atlantex #kainbulu #tekstil #bandung';
+  }else if(tp==='produk'){
+    badge=nt||'READY STOCK';
+    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
+    add(num(pr)?rp(num(pr)):pr,'800 64px Arial,sans-serif','#fff',76,22);
+    add('Pesan via WhatsApp · Atlantex',CT,'#aeb7d8',42,22);
+    cap='✨ '+badge+'\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(pr?(num(pr)?rp(num(pr)):pr)+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #tekstil #bandung';
+  }else{
+    badge=nt||'PROMO';
+    const p=num(pr),has=dc>0&&p>0;
+    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
+    if(has){add(rp(p),'600 40px Arial,sans-serif','#aeb7d8',50,18,true);add(rp(p*(100-dc)/100),'800 78px Arial,sans-serif','#fff',90,4)}
+    else if(pr)add(pr,'800 64px Arial,sans-serif','#fff',76,22);
+    add('Pesan via WhatsApp · Atlantex',CT,'#aeb7d8',42,22);
+    cap='🔥 Diskon '+(dc||'')+'%\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(has?'Harga normal '+rp(p)+' → '+rp(p*(100-dc)/100)+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #promo #bandung';
+    if(dc>0){x.fillStyle='#d64545';x.beginPath();x.arc(W-M-115,top+150,115,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='800 28px Arial,sans-serif';x.fillText('DISKON',W-M-115,top+112);x.font='800 82px Arial,sans-serif';x.fillText(dc+'%',W-M-115,top+176);x.textAlign='left'}
+  }
+  let total=0;items.forEach(i=>total+=i.gap+i.lines.length*i.lh);
+  const pillH=64,pillGap=30;
+  let y=H-bot-total-pillH-pillGap;
+  x.font='800 28px Arial,sans-serif';const bw=x.measureText(badge).width+56;
+  x.fillStyle='#d9dff5';rr(x,M,y,bw,pillH,32);x.fill();
+  x.fillStyle='#28315a';x.textBaseline='middle';x.fillText(badge,M+28,y+pillH/2+1);y+=pillH+pillGap;
+  items.forEach(i=>{y+=i.gap;x.font=i.font;x.fillStyle=i.col;x.textBaseline='middle';
+    i.lines.forEach(l=>{x.fillText(l,M,y+i.lh/2);if(i.strike){const w=x.measureText(l).width;x.fillRect(M,y+i.lh/2,w,3)}y+=i.lh})});
+  S('sCap').value=cap;
+}
+S('studio').addEventListener('input',studioDraw);
+S('studio').addEventListener('change',studioDraw);
+S('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{sPhoto=im;studioDraw()};im.src=u};
+S('sProd').onchange=()=>{const p=rows.find(r=>r._row==S('sProd').value);if(!p)return;S('sT').value=p['Nama Produk']||'';S('sS').value=[p['Warna'],p['Motif']].filter(Boolean).join(' · ');S('sP').value=p['Harga']||'';S('sD').value=p['Diskon']||'';studioDraw()};
+S('btnStudio').onclick=()=>{S('sProd').innerHTML='<option value="">— pilih produk (opsional) —</option>'+rows.map(r=>`<option value="${r._row}">${esc(r['Nama Produk'])} – ${esc(r['Warna'])}</option>`).join('');S('studio').showModal();studioDraw()};
+S('sClose').onclick=()=>S('studio').close();
+S('sDl').onclick=()=>S('cv').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='atlantex-'+S('sTpl').value+'-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png');
+S('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S('sCap').value);toast('Caption disalin')}catch(e){toast('Gagal menyalin')}};
 $('#btnOffer').onclick=()=>{PENAWARAN_URL?window.open(PENAWARAN_URL,'_blank','noopener'):toast('Isi PENAWARAN_URL di admin.html')};
 $('#btnLogout').onclick=()=>{sessionStorage.removeItem(KEY);pass='';location.reload()};
 
