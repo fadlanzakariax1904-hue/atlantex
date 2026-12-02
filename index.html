@@ -361,6 +361,7 @@ async function loadSheet() {
         unit: p["Satuan Dasar"] || "",
         supply: p["Model Pasokan"] || "CEK",
         price: p["Harga"] || "Konfirmasi harga",
+        discount: p["Diskon"] || "",
         photo: p["Link Foto"] || "",
         description: p["Deskripsi"] || ""
       }));
@@ -641,4 +642,80 @@ buildCategories();render();loadSheet();
 })();
   
 </script>
-</body></html>
+
+<!-- === TAMBAHAN WEBSITE: diskon + detail produk === -->
+<style>
+.promo{margin:0 0 11px;font-size:11px;font-weight:800;color:var(--ink);line-height:1.8}
+.promo s{color:var(--muted);font-weight:500;margin-right:7px}
+.promo em{display:inline-block;margin-left:7px;padding:1px 6px;background:#b3392f;color:#fff;font-style:normal;font-size:10px}
+.product.has-promo .product-price{display:none}
+.product .photo,.product h3{cursor:pointer}
+#pd{width:min(900px,94vw);max-height:90vh;padding:0;border:0;background:var(--paper);color:var(--body)}
+#pd::backdrop{background:rgba(40,49,90,.6)}
+.pd-in{display:grid;grid-template-columns:1fr 1fr}
+.pd-img{background:var(--ink);min-height:280px}
+.pd-img img{width:100%;height:100%;max-height:90vh;object-fit:contain}
+.pd-text{padding:28px}
+.pd-text h3{margin:6px 0 12px;color:var(--ink);font:500 34px/1.1 "Cormorant Garamond",Georgia,serif}
+.pd-text .desc{font-size:13px;line-height:1.8;white-space:pre-wrap}
+.pd-text .detail{margin-top:12px;cursor:pointer;background:transparent}
+.pd-text .wa{width:100%;margin-top:18px}
+html.cursor-ready #pd,html.cursor-ready #pd *{cursor:auto}
+html.cursor-ready #pd a,html.cursor-ready #pd button{cursor:pointer}
+@media(max-width:600px){.pd-in{grid-template-columns:1fr}.pd-text{padding:20px}.pd-img img{max-height:55vh}}
+</style>
+<dialog id="pd" aria-label="Detail produk"></dialog>
+<script>
+(function(){
+  const grid=document.getElementById('products'),pd=document.getElementById('pd');
+  const val=id=>document.getElementById(id).value;
+  function shown(){
+    const q=val('search').toLowerCase().trim(),st=val('statusFilter'),cat=val('categoryFilter');
+    return allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat));
+  }
+  function promo(p){
+    const d=parseFloat(String(p.discount||'').replace(',','.'))||0;
+    if(!(d>0&&d<100))return'';
+    const m=String(p.price||'').replace(/,\d{1,2}(?!\d)/,'').match(/\d[\d.]*/),n=m?+m[0].replace(/\D/g,''):0;
+    const rp=x=>'Rp '+Math.round(x).toLocaleString('id-ID');
+    return `<div class="promo">${n>=1000?`<s>${rp(n)}</s>${rp(n*(100-d)/100)}`:esc(p.price||'')}<em>-${d}%</em></div>`;
+  }
+  function decorate(){
+    const list=shown();
+    grid.querySelectorAll('.product').forEach((card,i)=>{
+      const p=list[i];if(!p||card.dataset.ready)return;
+      card.dataset.ready='1';card.productData=p;
+      const h=promo(p);
+      if(h){card.classList.add('has-promo');card.querySelector('h3').insertAdjacentHTML('afterend',h)}
+      const photo=card.querySelector('.photo');
+      photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-label','Lihat detail '+p.name);
+    });
+  }
+  function open(p){
+    const msg=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;
+    pd.innerHTML=`<div class="pd-in"><div class="pd-img">${p.photo?`<img src="${esc(String(p.photo).replace('sz=w1000','sz=w1600'))}" alt="${esc(p.name)}">`:'<div class="placeholder">Foto produk belum ditambahkan</div>'}</div>
+    <div class="pd-text"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3>${promo(p)||`<div class="promo">${esc(p.price||'Konfirmasi harga')}</div>`}
+    <div class="meta">${esc(p.category||'')}<br>Warna/motif: ${esc([p.color,p.motif].filter(Boolean).join(' · ')||'Konfirmasi')}<br>Satuan: ${esc(p.unit||'Konfirmasi')}</div>
+    <p class="desc">${esc(p.description||'')}</p>
+    <a class="wa" target="_blank" rel="noopener" href="${waLink(msg)}">Tanya produk via WhatsApp</a>
+    <button type="button" class="detail" data-close="1">Tutup</button></div></div>`;
+    pd.showModal();document.documentElement.style.overflow='hidden';
+  }
+  function pick(e){
+    const t=e.target.closest('.photo, .pbody h3');
+    const card=t&&t.closest('.product');
+    if(card&&card.productData)open(card.productData);
+  }
+  grid.addEventListener('click',pick);
+  grid.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){if(e.target.closest('.photo')){e.preventDefault();pick(e)}}});
+  pd.addEventListener('click',e=>{if(e.target===pd||e.target.dataset.close)pd.close()});
+  pd.addEventListener('close',()=>document.documentElement.style.overflow='');
+  new MutationObserver(decorate).observe(grid,{childList:true});
+  decorate();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN === -->
+ 
+ 
+</body>
+</html>
