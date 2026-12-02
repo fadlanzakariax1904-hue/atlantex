@@ -360,5 +360,241 @@ $('#btnLogin').onclick=()=>{user=$('#un').value;pass=$('#pw').value;if(user&&pas
 $('#pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnLogin').click()});
 if(pass)enter();
 </script>
+
+<!-- === TAMBAHAN ADMIN ATLANTEX === -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:left;cursor:pointer;color:var(--muted)}
+.stat b{display:block;font-size:24px;color:var(--ink)}
+.stat.on{border-color:var(--ink);background:#e4e7f4}
+.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding:10px 12px;background:#e4e7f4;border-radius:8px}
+.bulk b{margin-right:auto}
+.pick{width:18px;height:18px;cursor:pointer}
+td.pk{display:flex;gap:10px;align-items:center}
+#offer .box{padding:22px}
+#offer h2{margin:0 0 14px;color:var(--ink)}
+#offer input,#offer select,#offer textarea{width:100%;min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#offer label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--muted)}
+.oadd{display:flex;gap:8px;margin:14px 0 10px}
+#offer table{min-width:640px}
+#offer td,#offer th{padding:6px}
+#oTotal{margin-top:10px;text-align:right;font-size:18px;font-weight:700;color:var(--ink)}
+#cetak{display:none}
+@media print{
+  body.cetak{background:#fff}
+  body.cetak>*:not(#cetak){display:none!important}
+  body.cetak #cetak{display:block;font-size:12px;color:#222}
+  #cetak h1{margin:0;color:#28315a;font:700 26px Georgia,serif}
+  #cetak .kop{border-bottom:3px solid #28315a;padding-bottom:8px;margin-bottom:14px}
+  #cetak table{min-width:0;margin:12px 0}
+  #cetak th,#cetak td{border:1px solid #bbb;padding:6px 8px}
+  #cetak .r{text-align:right;white-space:nowrap}
+}
+</style>
+<script>
+(function(){
+const WA_ATLANTEX='6288704423390';
+const picked=new Set();
+let quick='';
+const rupiah=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+const angka=v=>{const m=String(v??'').replace(/,\d{1,2}(?!\d)/,'').match(/\d[\d.,]*/);return m?+m[0].replace(/\D/g,''):0};
+const persen=v=>Math.min(100,Math.max(0,parseFloat(String(v||'').replace(',','.'))||0));
+const byRow=r=>rows.find(p=>p._row==r);
+const guard=p=>p?{'Kode Variasi':p['Kode Variasi']||'','Nama Produk':p['Nama Produk']||''}:null;
+ 
+/* perbaikan: caption studio tidak tertimpa saat diketik */
+const redraw=e=>{if(e.target.id!=='sCap')studioDraw()};
+['input','change'].forEach(t=>{S('studio').removeEventListener(t,studioDraw);S('studio').addEventListener(t,redraw)});
+ 
+/* 4. pengaman ubah & hapus */
+const callAsli=call;
+call=async function(body){
+  if(body.action==='delete')body={...body,guard:guard(byRow(body.row))};
+  if(body.action==='save'&&body.data&&body.data._row)body={...body,guard:guard(byRow(body.data._row))};
+  try{return await callAsli(body)}
+  catch(err){if(/sudah berubah/.test(err.message))alert(err.message);throw err}
+};
+const loadAsli=load;
+load=async function(){await loadAsli();picked.clear();decorate()};
+ 
+/* 5. ringkasan + 7. ubah massal */
+const CEK={
+  all:['Total produk',()=>true],
+  on:['Tampil di web',p=>String(p['Status Publikasi']).toUpperCase()===SHOW],
+  po:['PO',p=>String(p['Model Pasokan']).toUpperCase()==='PO'],
+  foto:['Tanpa foto',p=>!String(p['Link Foto']||'').trim()],
+  harga:['Tanpa harga',p=>!angka(p['Harga'])]
+};
+const bar=$('main .bar');
+bar.insertAdjacentHTML('beforebegin','<div class="stats" id="stats"></div>');
+bar.insertAdjacentHTML('afterend','<div class="bulk hide" id="bulk"><b id="bulkN"></b><button class="btn sm" data-b="show" type="button">Tampilkan</button><button class="btn sm" data-b="hide" type="button">Sembunyikan</button><button class="btn sm" data-b="disc" type="button">Atur diskon</button><button class="btn sm" data-b="offer" type="button">Buat penawaran</button><button class="btn ghost sm" data-b="clear" type="button">Batal pilih</button></div>');
+$('thead th').innerHTML='<input type="checkbox" class="pick" id="pickAll" aria-label="Pilih semua yang tampil">';
+ 
+function decorate(){
+  $('#stats').innerHTML=Object.entries(CEK).map(([k,[label,fn]])=>`<button type="button" class="stat ${quick===k?'on':''}" data-k="${k}"><b>${rows.filter(fn).length}</b>${label}</button>`).join('');
+  let n=0;
+  document.querySelectorAll('#tb tr').forEach(tr=>{
+    const p=byRow(tr.dataset.row);if(!p)return;
+    const show=!quick||CEK[quick][1](p);
+    tr.style.display=show?'':'none';if(show)n++;
+    if(!tr.querySelector('.pick')){
+      const td=tr.cells[0],box=document.createElement('div');
+      box.className='pk';box.style.cssText='display:flex;gap:10px;align-items:center';
+      box.innerHTML='<input type="checkbox" class="pick" aria-label="Pilih produk">';
+      box.append(...td.childNodes);td.append(box);
+      tr.querySelector('.acts').insertAdjacentHTML('afterbegin','<button class="btn ghost sm" data-act="dup" type="button">Duplikat</button>');
+    }
+    tr.querySelector('.pick').checked=picked.has(p._row);
+  });
+  $('#count').textContent=n+' dari '+rows.length+' produk';
+  bulkBar();
+}
+function shownRows(){return [...document.querySelectorAll('#tb tr')].filter(t=>t.style.display!=='none').map(t=>byRow(t.dataset.row)).filter(Boolean)}
+function bulkBar(){
+  $('#bulk').classList.toggle('hide',!picked.size);
+  $('#bulkN').textContent=picked.size+' produk dipilih';
+  const s=shownRows();
+  $('#pickAll').checked=s.length>0&&s.every(p=>picked.has(p._row));
+}
+new MutationObserver(decorate).observe($('#tb'),{childList:true});
+$('#stats').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;quick=(quick===b.dataset.k||b.dataset.k==='all')?'':b.dataset.k;picked.clear();render()};
+$('#q').addEventListener('input',()=>{picked.clear();decorate()});
+$('#fStatus').addEventListener('change',()=>{picked.clear();decorate()});
+$('#tb').addEventListener('change',e=>{
+  if(!e.target.classList.contains('pick'))return;
+  const p=byRow(e.target.closest('tr').dataset.row);
+  e.target.checked?picked.add(p._row):picked.delete(p._row);bulkBar();
+});
+$('#pickAll').onchange=e=>{shownRows().forEach(p=>e.target.checked?picked.add(p._row):picked.delete(p._row));decorate()};
+$('#bulk').onclick=async e=>{
+  const b=e.target.closest('[data-b]');if(!b)return;
+  const act=b.dataset.b,list=[...picked].map(byRow).filter(Boolean);
+  if(act==='clear'){picked.clear();return decorate()}
+  if(act==='offer')return openOffer(list);
+  let data;
+  if(act==='disc'){
+    const v=prompt('Diskon (%) untuk '+list.length+' produk. Isi 0 untuk menghapus diskon.','10');
+    if(v===null)return;
+    const d=Number(v.trim().replace(',','.'));
+    if(v.trim()===''||!(d>=0&&d<100))return toast('Diskon harus angka 0 sampai 99');
+    data={'Diskon':d||''};
+  }else{
+    if(!confirm((act==='show'?'Tampilkan ':'Sembunyikan ')+list.length+' produk?'))return;
+    data={'Status Publikasi':act==='show'?SHOW:HIDE};
+  }
+  b.disabled=true;
+  try{await call({action:'bulk',data,items:list.map(p=>({row:p._row,guard:guard(p)}))});toast(list.length+' produk diperbarui');await load()}
+  catch(err){toast(err.message)}
+  b.disabled=false;
+};
+ 
+/* 3. duplikat + kode otomatis */
+function nextCode(base){
+  base=String(base||'').trim();if(!base)return'';
+  const m=base.match(/^(.*?)(\d+)$/),pre=m?m[1]:base+'-',len=m?m[2].length:2;
+  let max=0;
+  rows.forEach(r=>{const c=String(r['Kode Variasi']||'').trim();if(c.startsWith(pre)){const t=c.slice(pre.length);if(/^\d+$/.test(t))max=Math.max(max,+t)}});
+  return pre+String(max+1).padStart(len,'0');
+}
+const field=n=>$('#fields').querySelector('[name="'+n+'"]');
+const openAsli=openForm;
+openForm=function(p){
+  openAsli(p);
+  const k=field('Kode Variasi');if(p||!k)return;
+  k.insertAdjacentHTML('afterend','<button class="btn ghost sm" type="button">Buat kode otomatis</button>');
+  k.nextElementSibling.onclick=ev=>{
+    ev.preventDefault();
+    const last=[...rows].reverse().find(r=>r['Kode Variasi']);
+    const base=k.value||(last&&last['Kode Variasi']);
+    if(base)k.value=nextCode(base);else toast('Ketik contoh kode dulu, mis. ATX-001');
+  };
+};
+$('#tb').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act="dup"]');if(!b)return;
+  const p=byRow(b.closest('tr').dataset.row);if(!p)return;
+  openForm(null);
+  $('#dTitle').textContent='Duplikat produk (isi warna & foto baru)';
+  headers.forEach(h=>{const el=field(h);if(el&&h!=='Link Foto'&&h!=='Warna')el.value=el.tagName==='SELECT'?(String(p[h]||'').toUpperCase()||el.value):(p[h]??'')});
+  if(field('Kode Variasi'))field('Kode Variasi').value=nextCode(p['Kode Variasi']);
+  if(field('Warna'))field('Warna').focus();
+});
+ 
+/* 2. buat penawaran */
+document.body.insertAdjacentHTML('beforeend',`<dialog id="offer" class="wide"><div class="box">
+<h2>Buat penawaran</h2>
+<div class="fg"><label>Nama pelanggan<input id="oName"></label><label>No. WhatsApp pelanggan<input id="oWa" inputmode="tel" placeholder="08…"></label></div>
+<div class="oadd"><select id="oProd"></select><button class="btn" id="oAdd" type="button">Tambah</button></div>
+<div class="wrapt"><table><thead><tr><th>Produk</th><th>Jumlah</th><th>Harga satuan</th><th>Diskon %</th><th>Subtotal</th><th></th></tr></thead><tbody id="oBody"></tbody></table></div>
+<div class="fg" style="margin-top:12px"><label>Ongkir (Rp)<input id="oShip" inputmode="numeric"></label><label>Berlaku (hari)<input id="oDays" type="number" min="1" value="7"></label><label class="full">Catatan / pembayaran<textarea id="oNote" rows="3">Stok dikonfirmasi ulang sebelum pembayaran.</textarea></label></div>
+<div id="oTotal"></div>
+<div class="dbar"><button class="btn ghost" id="oClose" type="button">Tutup</button><button class="btn ghost" id="oPrint" type="button">Cetak / PDF</button><button class="btn" id="oSend" type="button">Kirim WhatsApp</button></div>
+</div></dialog><div id="cetak"></div>`);
+let cart=[],nomor='';
+const sub=i=>i.qty*i.price*(1-i.disc/100);
+const total=()=>cart.reduce((a,i)=>a+Math.round(sub(i)),0)+angka($('#oShip').value);
+function addItem(p){
+  cart.push({name:[p['Nama Produk'],p['Warna'],p['Motif']].filter(Boolean).join(' - '),code:p['Kode Variasi']||'',unit:p['Satuan Dasar']||'',qty:1,price:angka(p['Harga']),disc:persen(p['Diskon'])});
+}
+function totals(){
+  document.querySelectorAll('#oBody tr').forEach((tr,n)=>tr.querySelector('.st').textContent=rupiah(sub(cart[n])));
+  $('#oTotal').textContent='Total: '+rupiah(total());
+}
+function drawCart(){
+  $('#oBody').innerHTML=cart.map((i,n)=>`<tr data-n="${n}"><td><b>${esc(i.name)}</b><br><small>${esc(i.code)}</small></td>
+  <td style="width:110px"><input data-f="qty" type="number" min="0" step="any" value="${i.qty}"><small>${esc(i.unit)}</small></td>
+  <td style="width:130px"><input data-f="price" type="number" min="0" value="${i.price}"></td>
+  <td style="width:80px"><input data-f="disc" type="number" min="0" max="100" step="any" value="${i.disc}"></td>
+  <td class="st"></td><td><button class="btn ghost sm" type="button" data-x="1">×</button></td></tr>`).join('');
+  totals();
+}
+function openOffer(list){
+  cart=[];(list||[]).forEach(addItem);
+  const d=new Date(),z=v=>String(v).padStart(2,'0');
+  nomor='PNW-'+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'-'+z(d.getHours())+z(d.getMinutes());
+  $('#oProd').innerHTML=rows.map(r=>`<option value="${r._row}">${esc([r['Kode Variasi'],r['Nama Produk'],r['Warna']].filter(Boolean).join(' – '))}</option>`).join('');
+  drawCart();$('#offer').showModal();
+}
+$('#btnOffer').onclick=()=>openOffer([...picked].map(byRow).filter(Boolean));
+$('#oAdd').onclick=()=>{const p=byRow($('#oProd').value);if(p){addItem(p);drawCart()}};
+$('#oBody').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;let v=Math.max(0,+e.target.value||0);if(f==='disc')v=Math.min(100,v);cart[e.target.closest('tr').dataset.n][f]=v;totals()});
+$('#oBody').addEventListener('click',e=>{if(!e.target.dataset.x)return;cart.splice(e.target.closest('tr').dataset.n,1);drawCart()});
+$('#oShip').addEventListener('input',totals);
+$('#oClose').onclick=()=>$('#offer').close();
+function ready(){
+  if(!cart.length){alert('Tambahkan produk dulu.');return false}
+  if(cart.some(i=>!(i.qty>0&&i.price>0))){alert('Isi jumlah dan harga semua produk.');return false}
+  return true;
+}
+const tanggal=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+const sampai=()=>{const d=new Date();d.setDate(d.getDate()+(+$('#oDays').value||7));return tanggal(d)};
+$('#oSend').onclick=()=>{
+  if(!ready())return;
+  const ship=angka($('#oShip').value),nama=$('#oName').value.trim(),note=$('#oNote').value.trim();
+  const msg=['*PENAWARAN ATLANTEX*',nomor+' · '+tanggal(new Date()),nama?'Kepada: '+nama:'','',
+    ...cart.map((i,n)=>`${n+1}. ${i.name}${i.code?' ('+i.code+')':''}\n   ${i.qty} ${i.unit} x ${rupiah(i.price)}${i.disc?' - '+i.disc+'%':''} = ${rupiah(sub(i))}`),
+    '',ship?'Ongkir: '+rupiah(ship):'','*Total: '+rupiah(total())+'*','Berlaku sampai '+sampai(),note].filter((x,n)=>x||n===3).join('\n');
+  let wa=$('#oWa').value.replace(/\D/g,'');
+  if(wa.startsWith('0'))wa='62'+wa.slice(1);else if(wa.startsWith('8'))wa='62'+wa;
+  window.open('https://wa.me/'+wa+'?text='+encodeURIComponent(msg),'_blank','noopener');
+};
+$('#oPrint').onclick=()=>{
+  if(!ready())return;
+  const ship=angka($('#oShip').value);
+  $('#cetak').innerHTML=`<div class="kop"><h1>ATLANTEX</h1>by UD. Syaeful Mekar · Textile Sourcing &amp; Trading · Bandung<br>WhatsApp +${WA_ATLANTEX}</div>
+  <b>PENAWARAN HARGA ${esc(nomor)}</b><br>Tanggal: ${tanggal(new Date())}<br>Kepada: ${esc($('#oName').value.trim()||'-')}
+  <table><tr><th>No</th><th>Produk</th><th>Jumlah</th><th>Harga satuan</th><th>Diskon</th><th>Subtotal</th></tr>
+  ${cart.map((i,n)=>`<tr><td>${n+1}</td><td>${esc(i.name)}<br><small>${esc(i.code)}</small></td><td>${i.qty} ${esc(i.unit)}</td><td class="r">${rupiah(i.price)}</td><td>${i.disc?i.disc+'%':'-'}</td><td class="r">${rupiah(sub(i))}</td></tr>`).join('')}
+  ${ship?`<tr><td colspan="5" class="r">Ongkir</td><td class="r">${rupiah(ship)}</td></tr>`:''}
+  <tr><td colspan="5" class="r"><b>TOTAL</b></td><td class="r"><b>${rupiah(total())}</b></td></tr></table>
+  <p>Berlaku sampai ${sampai()}.</p><p style="white-space:pre-wrap">${esc($('#oNote').value)}</p><p style="margin-top:40px">Hormat kami,<br><br><br><br>Atlantex</p>`;
+  document.body.classList.add('cetak');window.print();
+};
+window.addEventListener('afterprint',()=>document.body.classList.remove('cetak'));
+decorate();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN === -->
+ 
+ 
 </body>
 </html>
