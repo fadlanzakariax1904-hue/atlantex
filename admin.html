@@ -121,7 +121,7 @@ dialog.wide{width:min(1000px,96vw)}
  <div class="stu">
   <div class="stc">
    <h2>Studio postingan</h2>
-   <label>Template<select id="sTpl"><option value="kirim">Pengiriman hari ini</option><option value="produk">Produk / ready stock</option><option value="promo">Promo diskon</option></select></label>
+   <label>Template<select id="sTpl"><option value="kirim">Pengiriman hari ini</option><option value="produk">Produk / ready stock</option><option value="promo">Promo diskon</option><option value="frame">Minimalis terang (bingkai foto)</option><option value="kartu">Foto penuh + kartu putih</option><option value="info">Pengumuman / info toko</option></select></label>
    <label>Ukuran<select id="sSize"><option value="1920">Story / Reels / TikTok / WA (1080×1920)</option><option value="1350">Feed Instagram (1080×1350)</option></select></label>
    <label>Foto dari galeri<input type="file" id="sFile" accept="image/*"></label>
    <label>Isi otomatis dari produk<select id="sProd"></select></label>
@@ -276,23 +276,74 @@ $('#btnAdd').onclick=()=>openForm(null);
 $('#btnReload').onclick=async()=>{try{await load();toast('Dimuat ulang')}catch(err){toast(err.message)}};
 /* ===== STUDIO POSTINGAN ===== */
 const S=id=>document.getElementById(id);
-const logoImg=new Image();logoImg.src='./logoatl.png';logoImg.onload=()=>studioDraw();
+const logoImg=new Image();logoImg.src='./logo-putih.png';const logoNavy=new Image();logoNavy.src='./logo-navy.png';logoNavy.onload=()=>studioDraw();logoImg.onload=()=>studioDraw();
 let sPhoto=null;
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function wrapLines(x,t,maxW){const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(' ').forEach(w=>{const test=line?line+' '+w:w;if(x.measureText(test).width>maxW&&line){out.push(line);line=w}else line=test});out.push(line)});return out}
 const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
 const num=s=>{const d=String(s||'').replace(/[^\d]/g,'');return d?+d:0};
+function altTpl(x,W,H,tp,t,sub,pr,dc,nt){
+  if(!['frame','kartu','info'].includes(tp))return false;
+  const M=80,story=H>1500,p=num(pr),has=dc>0&&p>0;
+  let L=M,maxW=W-2*M,y=0;
+  const LG=(im,a,b,s)=>{if(im.complete&&im.naturalWidth)x.drawImage(im,a,b,s,s)};
+  const cover=(a,b,w,h,r)=>{x.save();rr(x,a,b,w,h,r);x.clip();x.fillStyle='#dfe2ed';x.fillRect(a,b,w,h);if(sPhoto){const k=Math.max(w/sPhoto.width,h/sPhoto.height),pw=sPhoto.width*k,ph=sPhoto.height*k;x.drawImage(sPhoto,a+(w-pw)/2,b+(h-ph)/2,pw,ph)}x.restore()};
+  const put=(txt,font,col,lh,gap,strike)=>{if(!txt)return;y+=gap;x.font=font;x.fillStyle=col;x.textAlign='left';x.textBaseline='middle';wrapLines(x,txt,maxW).forEach(l=>{x.fillText(l,L,y+lh/2);if(strike)x.fillRect(L,y+lh/2,x.measureText(l).width,3);y+=lh})};
+  const pill=(txt,a,b,bg,fg)=>{x.font='800 28px Arial,sans-serif';const w=x.measureText(txt).width+56;x.fillStyle=bg;rr(x,a,b,w,64,32);x.fill();x.fillStyle=fg;x.textAlign='left';x.textBaseline='middle';x.fillText(txt,a+28,b+33)};
+  const price=(col,old)=>{if(has){put(rp(p),'600 38px Arial,sans-serif',old,48,14,true);put(rp(p*(100-dc)/100),'800 70px Arial,sans-serif',col,80,2)}else if(pr)put(num(pr)?rp(num(pr)):pr,'800 62px Arial,sans-serif',col,74,16)};
+  const dcBadge=(cx,cy)=>{if(!(dc>0))return;x.fillStyle='#d64545';x.beginPath();x.arc(cx,cy,105,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='800 26px Arial,sans-serif';x.fillText('DISKON',cx,cy-34);x.font='800 76px Arial,sans-serif';x.fillText(dc+'%',cx,cy+18);x.textAlign='left'};
+  const head=(im,c1,c2,top)=>{LG(im,M,top,96);x.textAlign='left';x.textBaseline='middle';x.font='700 44px Georgia,serif';x.fillStyle=c1;x.fillText('ATLANTEX',M+120,top+34);x.font='600 22px Arial,sans-serif';x.fillStyle=c2;x.fillText('BY UD. SYAEFUL MEKAR',M+122,top+72)};
+  const priceTxt=has?rp(p)+' → '+rp(p*(100-dc)/100):(pr?(num(pr)?rp(num(pr)):pr):'');
+  let cap='✨ '+(nt||'READY STOCK')+'\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(priceTxt?priceTxt+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #tekstil #bandung';
+  if(tp==='frame'){
+    x.fillStyle='#f0f1f7';x.fillRect(0,0,W,H+1);
+    const top=story?130:60;head(logoNavy,'#28315a','#626982',top);
+    const pY=top+132,tH=story?470:390,pH=H-pY-tH-50;
+    cover(M,pY,W-2*M,pH,40);dcBadge(W-M-90,pY+90);
+    y=pY+pH+30;
+    put((nt||'READY STOCK').toUpperCase(),'800 26px Arial,sans-serif','#626982',34,0);
+    put(t||'Nama produk','500 78px Georgia,serif','#28315a',86,8);
+    put(sub,'600 36px Arial,sans-serif','#626982',48,6);
+    price('#28315a','#626982');
+  }
+  if(tp==='kartu'){
+    cover(0,0,W,H,0);
+    const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'rgba(30,38,72,.65)');g.addColorStop(1,'rgba(30,38,72,0)');x.fillStyle=g;x.fillRect(0,0,W,360);
+    head(logoImg,'#fff','#d9dff5',story?150:60);
+    const cH=story?520:470,cX=50,cY=H-cH-(story?240:50);
+    x.fillStyle='rgba(255,255,255,.97)';rr(x,cX,cY,W-2*cX,cH,44);x.fill();
+    dcBadge(W-cX-110,cY-10);
+    L=cX+54;maxW=W-2*cX-108;y=cY+36;
+    pill(nt||'READY STOCK',L,y,'#28315a','#fff');y+=64;
+    put(t||'Nama produk','500 74px Georgia,serif','#28315a',82,22);
+    put(sub,'600 34px Arial,sans-serif','#626982',46,6);
+    price('#28315a','#626982');
+  }
+  if(tp==='info'){
+    x.fillStyle='#28315a';x.fillRect(0,0,W,H+1);
+    if(sPhoto){cover(0,0,W,H,0);x.fillStyle='rgba(40,49,90,.9)';x.fillRect(0,0,W,H)}
+    x.globalAlpha=.07;LG(logoImg,W-760,H-860,900);x.globalAlpha=1;
+    head(logoImg,'#fff','#d9dff5',story?150:70);
+    y=H*.36;
+    pill((nt||'INFO TOKO').toUpperCase(),M,y,'#d9dff5','#28315a');y+=64;
+    put(t||'Pengumuman','500 112px Georgia,serif','#fff',122,34);
+    put(sub,'600 42px Arial,sans-serif','#d9dff5',58,22);
+    x.font='600 28px Arial,sans-serif';x.fillStyle='#aeb7d8';x.textAlign='left';x.textBaseline='middle';x.fillText('Atlantex by UD. Syaeful Mekar · Bandung',M,H-(story?200:70));
+    cap='📢 '+(t||'Pengumuman')+'\n'+(sub||'')+'\n\nAtlantex by UD. Syaeful Mekar · Bandung\n\n#atlantex #kainbulu #bandung';
+  }
+  S('sCap').value=cap;
+  return true;
+}
 function studioDraw(){
   const c=S('cv'),x=c.getContext('2d'),W=1080,H=+S('sSize').value;c.width=W;c.height=H;
   const tp=S('sTpl').value,t=S('sT').value.trim(),sub=S('sS').value.trim(),pr=S('sP').value.trim(),dc=parseFloat(S('sD').value)||0,nt=S('sN').value.trim();
-  x.fillStyle='#28315a';x.fillRect(0,0,W,H);
+  if(altTpl(x,W,H,tp,t,sub,pr,dc,nt))return;x.fillStyle='#28315a';x.fillRect(0,0,W,H);
   if(sPhoto){const r=Math.max(W/sPhoto.width,H/sPhoto.height),w=sPhoto.width*r,h=sPhoto.height*r;x.drawImage(sPhoto,(W-w)/2,(H-h)/2,w,h)}
   const g=x.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,'rgba(30,38,72,0)');g.addColorStop(.7,'rgba(30,38,72,.92)');g.addColorStop(1,'rgba(30,38,72,.97)');
   x.fillStyle=g;x.fillRect(0,H*.38,W,H*.62);
   const gt=x.createLinearGradient(0,0,0,320);gt.addColorStop(0,'rgba(30,38,72,.7)');gt.addColorStop(1,'rgba(30,38,72,0)');x.fillStyle=gt;x.fillRect(0,0,W,320);
   const story=H>1500,top=story?210:70,bot=story?300:80,M=80;
-  x.fillStyle='#fff';rr(x,M,top,110,110,22);x.fill();
-  if(logoImg.complete&&logoImg.naturalWidth)x.drawImage(logoImg,M+12,top+12,86,86);
+  if(logoImg.complete&&logoImg.naturalWidth)x.drawImage(logoImg,M,top,110,110);
   x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 44px Georgia,serif';x.fillText('ATLANTEX',M+135,top+40);
   x.font='600 22px Arial,sans-serif';x.fillStyle='#d9dff5';x.fillText('BY UD. SYAEFUL MEKAR',M+137,top+80);
   const items=[];let badge='';
