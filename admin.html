@@ -287,7 +287,7 @@ function altTpl(x,W,H,tp,t,sub,pr,dc,nt){
   const M=80,story=H>1500,p=num(pr),has=dc>0&&p>0;
   let L=M,maxW=W-2*M,y=0;
   const LG=(im,a,b,s)=>{if(im.complete&&im.naturalWidth)x.drawImage(im,a,b,s,s)};
-  const cover=(a,b,w,h,r)=>{x.save();rr(x,a,b,w,h,r);x.clip();x.fillStyle='#dfe2ed';x.fillRect(a,b,w,h);if(sPhoto){const k=Math.max(w/sPhoto.width,h/sPhoto.height),pw=sPhoto.width*k,ph=sPhoto.height*k;x.drawImage(sPhoto,a+(w-pw)/2,b+(h-ph)/2,pw,ph)}x.restore()};
+  const cover=(a,b,w,h,r)=>{x.save();rr(x,a,b,w,h,r);x.clip();x.fillStyle='#d5deec';x.fillRect(a,b,w,h);if(sPhoto){const k=Math.max(w/sPhoto.width,h/sPhoto.height),pw=sPhoto.width*k,ph=sPhoto.height*k;x.drawImage(sPhoto,a+(w-pw)/2,b+(h-ph)/2,pw,ph)}x.restore()};
   const put=(txt,font,col,lh,gap,strike)=>{if(!txt)return;y+=gap;x.font=font;x.fillStyle=col;x.textAlign='left';x.textBaseline='middle';wrapLines(x,txt,maxW).forEach(l=>{x.fillText(l,L,y+lh/2);if(strike)x.fillRect(L,y+lh/2,x.measureText(l).width,3);y+=lh})};
   const pill=(txt,a,b,bg,fg)=>{x.font='800 28px Arial,sans-serif';const w=x.measureText(txt).width+56;x.fillStyle=bg;rr(x,a,b,w,64,32);x.fill();x.fillStyle=fg;x.textAlign='left';x.textBaseline='middle';x.fillText(txt,a+28,b+33)};
   const price=(col,old)=>{if(has){put(rp(p),'600 38px Arial,sans-serif',old,48,14,true);put(rp(p*(100-dc)/100),'800 70px Arial,sans-serif',col,80,2)}else if(pr)put(num(pr)?rp(num(pr)):pr,'800 62px Arial,sans-serif',col,74,16)};
@@ -296,39 +296,39 @@ function altTpl(x,W,H,tp,t,sub,pr,dc,nt){
   const priceTxt=has?rp(p)+' → '+rp(p*(100-dc)/100):(pr?(num(pr)?rp(num(pr)):pr):'');
   let cap='✨ '+(nt||'READY STOCK')+'\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(priceTxt?priceTxt+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #tekstil #bandung';
   if(tp==='frame'){
-    x.fillStyle='#f0f1f7';x.fillRect(0,0,W,H+1);
-    const top=story?130:60;head(logoNavy,'#28315a','#626982',top);
+    x.fillStyle='#eef3fa';x.fillRect(0,0,W,H+1);
+    const top=story?130:60;head(logoNavy,'#123057','#5b6b85',top);
     const pY=top+132,tH=story?470:390,pH=H-pY-tH-50;
     cover(M,pY,W-2*M,pH,40);dcBadge(W-M-90,pY+90);
     y=pY+pH+30;
-    put((nt||'READY STOCK').toUpperCase(),'800 26px Arial,sans-serif','#626982',34,0);
-    put(t||'Nama produk','500 78px Georgia,serif','#28315a',86,8);
-    put(sub,'600 36px Arial,sans-serif','#626982',48,6);
-    price('#28315a','#626982');
+    put((nt||'READY STOCK').toUpperCase(),'800 26px Arial,sans-serif','#5b6b85',34,0);
+    put(t||'Nama produk','500 78px Georgia,serif','#123057',86,8);
+    put(sub,'600 36px Arial,sans-serif','#5b6b85',48,6);
+    price('#123057','#5b6b85');
   }
   if(tp==='kartu'){
     cover(0,0,W,H,0);
-    const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'rgba(30,38,72,.65)');g.addColorStop(1,'rgba(30,38,72,0)');x.fillStyle=g;x.fillRect(0,0,W,360);
-    head(logoImg,'#fff','#d9dff5',story?150:60);
+    const g=x.createLinearGradient(0,0,0,360);g.addColorStop(0,'rgba(12,33,66,.65)');g.addColorStop(1,'rgba(12,33,66,0)');x.fillStyle=g;x.fillRect(0,0,W,360);
+    head(logoImg,'#fff','#d3e1f7',story?150:60);
     const cH=story?520:470,cX=50,cY=H-cH-(story?240:50);
     x.fillStyle='rgba(255,255,255,.97)';rr(x,cX,cY,W-2*cX,cH,44);x.fill();
     dcBadge(W-cX-110,cY-10);
     L=cX+54;maxW=W-2*cX-108;y=cY+36;
-    pill(nt||'READY STOCK',L,y,'#28315a','#fff');y+=64;
-    put(t||'Nama produk','500 74px Georgia,serif','#28315a',82,22);
-    put(sub,'600 34px Arial,sans-serif','#626982',46,6);
-    price('#28315a','#626982');
+    pill(nt||'READY STOCK',L,y,'#123057','#fff');y+=64;
+    put(t||'Nama produk','500 74px Georgia,serif','#123057',82,22);
+    put(sub,'600 34px Arial,sans-serif','#5b6b85',46,6);
+    price('#123057','#5b6b85');
   }
   if(tp==='info'){
-    x.fillStyle='#28315a';x.fillRect(0,0,W,H+1);
-    if(sPhoto){cover(0,0,W,H,0);x.fillStyle='rgba(40,49,90,.9)';x.fillRect(0,0,W,H)}
+    x.fillStyle='#123057';x.fillRect(0,0,W,H+1);
+    if(sPhoto){cover(0,0,W,H,0);x.fillStyle='rgba(18,48,87,.9)';x.fillRect(0,0,W,H)}
     x.globalAlpha=.07;LG(logoImg,W-760,H-860,900);x.globalAlpha=1;
-    head(logoImg,'#fff','#d9dff5',story?150:70);
+    head(logoImg,'#fff','#d3e1f7',story?150:70);
     y=H*.36;
-    pill((nt||'INFO TOKO').toUpperCase(),M,y,'#d9dff5','#28315a');y+=64;
+    pill((nt||'INFO TOKO').toUpperCase(),M,y,'#d3e1f7','#123057');y+=64;
     put(t||'Pengumuman','500 112px Georgia,serif','#fff',122,34);
-    put(sub,'600 42px Arial,sans-serif','#d9dff5',58,22);
-    x.font='600 28px Arial,sans-serif';x.fillStyle='#aeb7d8';x.textAlign='left';x.textBaseline='middle';x.fillText('Atlantex by UD. Syaeful Mekar · Bandung',M,H-(story?200:70));
+    put(sub,'600 42px Arial,sans-serif','#d3e1f7',58,22);
+    x.font='600 28px Arial,sans-serif';x.fillStyle='#a9c0e4';x.textAlign='left';x.textBaseline='middle';x.fillText('Atlantex by UD. Syaeful Mekar · Bandung',M,H-(story?200:70));
     cap='📢 '+(t||'Pengumuman')+'\n'+(sub||'')+'\n\nAtlantex by UD. Syaeful Mekar · Bandung\n\n#atlantex #kainbulu #bandung';
   }
   S('sCap').value=cap;
@@ -337,15 +337,15 @@ function altTpl(x,W,H,tp,t,sub,pr,dc,nt){
 function studioDraw(){
   const c=S('cv'),x=c.getContext('2d'),W=1080,H=+S('sSize').value;c.width=W;c.height=H;
   const tp=S('sTpl').value,t=S('sT').value.trim(),sub=S('sS').value.trim(),pr=S('sP').value.trim(),dc=parseFloat(S('sD').value)||0,nt=S('sN').value.trim();
-  if(altTpl(x,W,H,tp,t,sub,pr,dc,nt))return;x.fillStyle='#28315a';x.fillRect(0,0,W,H);
+  if(altTpl(x,W,H,tp,t,sub,pr,dc,nt))return;x.fillStyle='#123057';x.fillRect(0,0,W,H);
   if(sPhoto){const r=Math.max(W/sPhoto.width,H/sPhoto.height),w=sPhoto.width*r,h=sPhoto.height*r;x.drawImage(sPhoto,(W-w)/2,(H-h)/2,w,h)}
-  const g=x.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,'rgba(30,38,72,0)');g.addColorStop(.7,'rgba(30,38,72,.92)');g.addColorStop(1,'rgba(30,38,72,.97)');
+  const g=x.createLinearGradient(0,H*.38,0,H);g.addColorStop(0,'rgba(12,33,66,0)');g.addColorStop(.7,'rgba(12,33,66,.92)');g.addColorStop(1,'rgba(12,33,66,.97)');
   x.fillStyle=g;x.fillRect(0,H*.38,W,H*.62);
-  const gt=x.createLinearGradient(0,0,0,320);gt.addColorStop(0,'rgba(30,38,72,.7)');gt.addColorStop(1,'rgba(30,38,72,0)');x.fillStyle=gt;x.fillRect(0,0,W,320);
+  const gt=x.createLinearGradient(0,0,0,320);gt.addColorStop(0,'rgba(12,33,66,.7)');gt.addColorStop(1,'rgba(12,33,66,0)');x.fillStyle=gt;x.fillRect(0,0,W,320);
   const story=H>1500,top=story?210:70,bot=story?300:80,M=80;
   if(logoImg.complete&&logoImg.naturalWidth)x.drawImage(logoImg,M,top,110,110);
   x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 44px Georgia,serif';x.fillText('ATLANTEX',M+135,top+40);
-  x.font='600 22px Arial,sans-serif';x.fillStyle='#d9dff5';x.fillText('BY UD. SYAEFUL MEKAR',M+137,top+80);
+  x.font='600 22px Arial,sans-serif';x.fillStyle='#d3e1f7';x.fillText('BY UD. SYAEFUL MEKAR',M+137,top+80);
   const items=[];let badge='';
   const add=(txt,font,col,lh,gap,strike)=>{if(!txt)return;x.font=font;items.push({lines:wrapLines(x,txt,W-2*M),font,col,lh,gap,strike})};
   const tgl=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -353,23 +353,23 @@ function studioDraw(){
   let cap='';
   if(tp==='kirim'){
     badge='PENGIRIMAN HARI INI';
-    add(t||'Pesanan siap dikirim',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
-    add(tgl.toUpperCase(),'800 28px Arial,sans-serif','#aeb7d8',40,22);
+    add(t||'Pesanan siap dikirim',TT,'#fff',98,26);add(sub,SB,'#d3e1f7',52,14);
+    add(tgl.toUpperCase(),'800 28px Arial,sans-serif','#a9c0e4',40,22);
     add(nt||'Terima kasih sudah berbelanja di Atlantex',CT,'#fff',44,18);
     cap='📦 Pengiriman hari ini\n'+tgl+'\n'+(sub?'Tujuan: '+sub+'\n':'')+(t?t+'\n':'')+'\nTerima kasih sudah berbelanja di Atlantex 🙏\n\n#atlantex #kainbulu #tekstil #bandung';
   }else if(tp==='produk'){
     badge=nt||'READY STOCK';
-    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
+    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d3e1f7',52,14);
     add(num(pr)?rp(num(pr)):pr,'800 64px Arial,sans-serif','#fff',76,22);
-    add('Pesan via WhatsApp · Atlantex',CT,'#aeb7d8',42,22);
+    add('Pesan via WhatsApp · Atlantex',CT,'#a9c0e4',42,22);
     cap='✨ '+badge+'\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(pr?(num(pr)?rp(num(pr)):pr)+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #tekstil #bandung';
   }else{
     badge=nt||'PROMO';
     const p=num(pr),has=dc>0&&p>0;
-    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d9dff5',52,14);
-    if(has){add(rp(p),'600 40px Arial,sans-serif','#aeb7d8',50,18,true);add(rp(p*(100-dc)/100),'800 78px Arial,sans-serif','#fff',90,4)}
+    add(t||'Nama produk',TT,'#fff',98,26);add(sub,SB,'#d3e1f7',52,14);
+    if(has){add(rp(p),'600 40px Arial,sans-serif','#a9c0e4',50,18,true);add(rp(p*(100-dc)/100),'800 78px Arial,sans-serif','#fff',90,4)}
     else if(pr)add(pr,'800 64px Arial,sans-serif','#fff',76,22);
-    add('Pesan via WhatsApp · Atlantex',CT,'#aeb7d8',42,22);
+    add('Pesan via WhatsApp · Atlantex',CT,'#a9c0e4',42,22);
     cap='🔥 Diskon '+(dc||'')+'%\n'+(t||'')+'\n'+(sub?sub+'\n':'')+(has?'Harga normal '+rp(p)+' → '+rp(p*(100-dc)/100)+'\n':'')+'\nPesan via WhatsApp / DM 📲\n\n#atlantex #kainbulu #promo #bandung';
     if(dc>0){x.fillStyle='#d64545';x.beginPath();x.arc(W-M-115,top+150,115,0,7);x.fill();x.fillStyle='#fff';x.textAlign='center';x.font='800 28px Arial,sans-serif';x.fillText('DISKON',W-M-115,top+112);x.font='800 82px Arial,sans-serif';x.fillText(dc+'%',W-M-115,top+176);x.textAlign='left'}
   }
@@ -377,8 +377,8 @@ function studioDraw(){
   const pillH=64,pillGap=30;
   let y=H-bot-total-pillH-pillGap;
   x.font='800 28px Arial,sans-serif';const bw=x.measureText(badge).width+56;
-  x.fillStyle='#d9dff5';rr(x,M,y,bw,pillH,32);x.fill();
-  x.fillStyle='#28315a';x.textBaseline='middle';x.fillText(badge,M+28,y+pillH/2+1);y+=pillH+pillGap;
+  x.fillStyle='#d3e1f7';rr(x,M,y,bw,pillH,32);x.fill();
+  x.fillStyle='#123057';x.textBaseline='middle';x.fillText(badge,M+28,y+pillH/2+1);y+=pillH+pillGap;
   items.forEach(i=>{y+=i.gap;x.font=i.font;x.fillStyle=i.col;x.textBaseline='middle';
     i.lines.forEach(l=>{x.fillText(l,M,y+i.lh/2);if(i.strike){const w=x.measureText(l).width;x.fillRect(M,y+i.lh/2,w,3)}y+=i.lh})});
   S('sCap').value=cap;
