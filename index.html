@@ -170,6 +170,7 @@ footer{margin-top:clamp(58px,8vw,100px);padding:35px 0;background:var(--ink);col
 .footer-brand img{width:36px;height:36px;object-fit:contain;vertical-align:middle;margin-right:8px}
 footer .small{color:#e1e5f5;line-height:1.8}
 footer p{margin:12px 0 0}
+.dev-tag{display:inline-block;margin-top:6px;font-size:9px;letter-spacing:.06em;opacity:.45;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:31px;height:31px;border:1px solid var(--gold);border-radius:50%;color:var(--gold);font:700 18px "Cormorant Garamond",Georgia,serif}
 .brand-sub{border-left:1px solid var(--line);padding-left:10px;color:var(--muted);font:9px "Manrope",Arial,sans-serif;letter-spacing:1px}
 .footer-mark{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;border:1.5px solid var(--gold);border-radius:0;color:var(--gold);font:700 17px "Cormorant Garamond",Georgia,serif}
@@ -312,7 +313,7 @@ html.cursor-ready textarea{cursor:text}
       </strong>
       <p class="small">by UD. Syaeful Mekar · Textile Sourcing & Trading · Bandung, Indonesia</p>
     </div>
-    <div class="small">© <span id="year"></span> Atlantex by UD. Syaeful Mekar.</div>
+    <div class="small">© <span id="year"></span> Atlantex by UD. Syaeful Mekar.<br><span id="devTag" class="dev-tag">Opsi pengembang</span></div>
   </div>
 </footer>
 <script>
@@ -388,6 +389,7 @@ async function loadSheet() {
   render();
 }
 buildCategories();render();loadSheet();
+(function(){let n=0,t;const el=document.getElementById('devTag');if(!el)return;el.addEventListener('click',()=>{n++;clearTimeout(t);if(n>=3){n=0;location.href='/admin.html';return}t=setTimeout(()=>n=0,1500)})})();
 </script>
 <script>
 (function () {
