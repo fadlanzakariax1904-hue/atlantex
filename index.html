@@ -305,7 +305,39 @@ html.in-skip #intro{display:none}
 .in-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:560px;margin-top:10px}
 .in-chips button{padding:12px 20px;border:1px solid rgba(201,211,232,.28);border-radius:99px;background:rgba(255,255,255,.06);color:#e6edf9;font:500 15px "Inter Tight",Arial,sans-serif;cursor:pointer;transition:background .3s,color .3s}
 .in-chips button:hover{background:#e6edf9;color:#0c2142}
-
+html{background:#dbe6f4}
+body{max-width:560px;margin:0 auto;background:var(--paper);box-shadow:0 0 60px rgba(18,48,87,.15);padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+.top{margin-bottom:0!important}
+.navlinks,.nav>.wa{display:none!important}
+.menu-toggle{display:inline-flex!important;order:-1;min-width:44px!important;width:44px;padding:0!important;border:0!important;border-radius:14px;background:#fff;box-shadow:0 2px 10px rgba(18,48,87,.12)}
+.menu-toggle>span:last-child{display:none}
+.brand{margin:0 auto 0 4px}
+.mobile-menu{inset:0 auto 0 0;border-left:0;border-right:1px solid var(--line);transform:translateX(-102%)}
+.mobile-menu.is-open{transform:none}
+body[data-v] main>*,body[data-v] footer{display:none!important}
+body[data-v=home] .hero{display:flex!important}
+body[data-v=home] #tentang,body[data-v=home] #kategori,body[data-v=home] #katalog,body[data-v=cari] #katalog,body[data-v=produk] #katalog,body[data-v=fav] #katalog,body[data-v=info] #cara-pesan,body[data-v=info] #kontak,body[data-v=info] #lokasi,body[data-v=info] footer{display:block!important}
+.hero{min-height:0!important;margin:8px 16px 0;width:auto!important;padding:34px 0 30px!important;border-radius:28px}
+.hero .wrap{width:calc(100% - 44px)}
+.hero h1{font-size:clamp(30px,8vw,42px)}
+.section{padding:28px 0!important;border:0!important}
+.section h2{font-size:26px}
+.story-visual,.editorial-ribbon{display:none!important}
+.story-layout{grid-template-columns:1fr!important}
+.category-card{flex-basis:140px;min-height:100px;padding:16px}
+body[data-v=home] #products .product:nth-child(n+5),body[data-v=home] #katalog .tools,body[data-v=home] #katalog .notice{display:none}
+body[data-v=cari] #categoryFilter,body[data-v=cari] #statusFilter,body[data-v=fav] .tools{display:none}
+#katalog .catalog-grid{width:auto;margin:0 16px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.product{border:0!important;border-radius:22px;background:#fff;box-shadow:0 6px 20px rgba(18,48,87,.08)}
+.photo{border-radius:16px;width:calc(100% - 16px);margin:8px 8px 0}
+.fv{position:absolute;z-index:2;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#5b6b85;font-size:18px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.fv.on{color:#d64545}
+.bnav{position:fixed;z-index:40;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);height:calc(76px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;align-items:center;justify-items:center;border-radius:34px 34px 0 0;background:#0c2142;color:#8fa4c8}
+.bnav a{display:grid;place-items:center;width:100%;height:100%}
+.bnav svg{width:22px;height:22px}
+.bnav a.on{color:#8fc0ff}
+.bnav .mid{width:64px;height:64px;margin-top:-34px;border-radius:50%;border:6px solid var(--paper);background:linear-gradient(145deg,#2f6db0,#123057);color:#fff;box-shadow:0 8px 20px rgba(18,48,87,.35)}
+.bnav .mid.on{box-shadow:0 0 0 3px #8fc0ff,0 8px 20px rgba(18,48,87,.35)}
 
   
 </style>
@@ -314,7 +346,7 @@ html.in-skip #intro{display:none}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
+<body data-v="home">
 <script>try{document.documentElement.classList.add(sessionStorage.getItem('atx_intro')?'in-skip':'in-lock')}catch(e){document.documentElement.classList.add('in-lock')}</script>
 <div id="intro" role="dialog" aria-label="Selamat datang di Atlantex">
   <div class="in-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
@@ -326,19 +358,20 @@ html.in-skip #intro{display:none}
   <section class="in-step" data-s="cat"><h2>Kain jenis apa yang kamu cari?</h2><p>Pilih satu, kami arahkan ke katalognya.</p><div class="in-chips" id="inCats"></div></section>
 </div>
 <header class="top"><div class="wrap nav">
-  <a class="brand" href="#home"><img class="brand-logo" src="./logoatl.png" alt="Logo Atlantex"><span class="brand-word"><span>ATLANTEX</span><small>BY UD. SYAEFUL MEKAR</small></span></a>
+  <a class="brand" href="#/"><img class="brand-logo" src="./logoatl.png" alt="Logo Atlantex"><span class="brand-word"><span>ATLANTEX</span><small>BY UD. SYAEFUL MEKAR</small></span></a>
   <nav class="navlinks" aria-label="Navigasi utama"><a href="#home">Beranda</a><a href="#katalog">Katalog</a><a href="#kategori">Kategori</a><a href="#tentang">Tentang</a><a href="#cara-pesan">Cara Memesan</a><a href="#lokasi">Lokasi</a><a href="#kontak">Kontak</a></nav>
   <a class="wa" id="navWa" href="#kontak">WhatsApp</a>
   <button class="menu-toggle" id="menuToggle" type="button" aria-controls="mobileMenu" aria-expanded="false" aria-label="Buka menu"><span class="menu-toggle-lines" aria-hidden="true"><i></i><i></i></span><span>Menu</span></button>
 </div></header>
 <div class="menu-backdrop" id="menuBackdrop" hidden></div>
+<nav class="bnav" aria-label="Navigasi utama"><a href="#/" data-v="home" data-d="M3 11l9-8 9 8M5 10v10h14V10" aria-label="Beranda"></a><a href="#/cari" data-v="cari" data-d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" aria-label="Cari"></a><a class="mid" href="#/produk" data-d="M4 6c3-2 5 2 8 0s5-2 8 0v12c-3 2-5-2-8 0s-5 2-8 0zM4 11c3-2 5 2 8 0s5-2 8 0" aria-label="Katalog kain"></a><a href="#/fav" data-v="fav" data-d="M12 20s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 5.8-8 11-8 11z" aria-label="Favorit"></a><a href="#/info" data-v="info" data-d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5" aria-label="Informasi"></a></nav>
 <aside class="mobile-menu" id="mobileMenu" aria-label="Menu navigasi seluler" aria-hidden="true" inert>
   <div class="mobile-menu-head"><span>ATLANTEX</span><button class="menu-close" id="menuClose" type="button" aria-label="Tutup menu">×</button></div>
   <nav class="mobile-links" aria-label="Navigasi seluler"><a href="#home">Beranda</a><a href="#katalog">Katalog</a><a href="#kategori">Kategori</a><a href="#tentang">Tentang</a><a href="#cara-pesan">Cara Memesan</a><a href="#lokasi">Lokasi</a><a href="#kontak">Kontak</a></nav>
   <a class="wa" id="mobileWa" href="#kontak">WhatsApp</a>
 </aside>
 <main id="home">
-<section class="hero"><div class="wrap hero-inner"><div data-reveal><div class="eyebrow">Textile Sourcing &amp; Trading · Bandung</div><h1>Solusi tekstil untuk bisnis dan kebutuhan Anda.</h1><p>Temukan pilihan kain kualitas premium. Kami membantu kebutuhan eceran maupun grosir dengan konfirmasi stok, spesifikasi, dan harga sebelum transaksi.</p><div class="btnrow"><a class="btnlight" href="#katalog">Jelajahi Katalog ↓</a><a class="btnlight" style="background:transparent;color:white;border:1px solid #ffffff88" href="#kontak">Tanya Ketersediaan</a></div></div></div></section>
+<section class="hero"><div class="wrap hero-inner"><div data-reveal><div class="eyebrow">Textile Sourcing &amp; Trading · Bandung</div><h1>Solusi tekstil untuk bisnis dan kebutuhan Anda.</h1><p>Temukan pilihan kain kualitas premium. Kami membantu kebutuhan eceran maupun grosir dengan konfirmasi stok, spesifikasi, dan harga sebelum transaksi.</p><div class="btnrow"><a class="btnlight" href="#/produk">Jelajahi Katalog ↓</a><a class="btnlight" style="background:transparent;color:white;border:1px solid #ffffff88" href="#/info">Tanya Ketersediaan</a></div></div></div></section>
 <section class="section editorial-story" id="tentang"><div class="wrap"><div class="story-layout"><div class="story-visual" data-reveal><img src="./hero-atlantex.png" alt="Tekstil Atlantex" loading="lazy"><div class="story-visual-caption">Textile Sourcing &amp; Trading · Bandung</div></div><div class="story-copy"><div class="sectionhead" data-reveal><div><h2>Mengapa Atlantex?</h2><p>Informasi jelas sebelum Anda memesan.</p></div></div><div class="features"><div class="feature" data-reveal><div>◈</div><b>Pilihan tekstil beragam</b><p>Temukan jenis, warna, dan motif kain untuk kebutuhan usaha maupun personal.</p></div><div class="feature" data-reveal><div>✓</div><b>Stok dan harga terkonfirmasi</b><p>Kami membantu memeriksa ketersediaan, spesifikasi, dan harga sebelum transaksi.</p></div><div class="feature" data-reveal><div>▤</div><b>Eceran maupun grosir</b><p>Sampaikan jumlah dan kebutuhan Anda agar kami dapat membantu mencari pilihan yang sesuai.</p></div></div></div></div></div></section>
 <section class="editorial-ribbon" aria-label="ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA"><div class="ribbon-track"><span>ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span></div></section>
 <section class="section" id="kategori"><div class="wrap"><div class="sectionhead"><div><h2 data-reveal>Jelajahi kategori</h2><p data-reveal>Geser untuk melihat kategori tekstil lainnya.</p></div></div></div><div class="category-carousel" id="categoryCarousel" aria-label="Kategori tekstil"></div></section>
@@ -379,13 +412,13 @@ const SETTINGS={businessName:'Atlantex by UD. Syaeful Mekar',whatsapp:'628870442
  {code:'DEMO-002',name:'Contoh kain velvet',category:'Kain Velvet',color:'Cokelat',motif:'Polos',unit:'meter',supply:'PO',quantity:'Perlu konfirmasi',price:'Konfirmasi harga',photo:'',description:'Contoh data saja. Ganti dengan produk asli.'},
  {code:'DEMO-003',name:'Contoh kain motif',category:'Kain Lainnya',color:'Campuran',motif:'Motif',unit:'roll',supply:'CEK',quantity:'Belum dicek',price:'Konfirmasi harga',photo:'',description:'Contoh data saja. Ganti dengan produk asli.'}
 ]};
-let allProducts=SETTINGS.fallbackProducts;
+let allProducts=SETTINGS.fallbackProducts;const favKey=p=>[p.name,p.color,p.motif].join('|');let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('atx_fav')||'[]'))}catch(_){}window.ATX_FAV_ONLY=false;
 const waLink=(msg)=>{const c=window.ATX_CUST||{};let m=msg;if(c.name||c.need)m+='\n\n'+(c.name?'Nama: '+c.name:'')+(c.name&&c.need?' · ':'')+(c.need?'Kebutuhan: '+c.need:'');return `https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(m)}`};
 document.getElementById('navWa').href=waLink('Halo, saya ingin bertanya tentang produk kain.');document.getElementById('contactWa').href=waLink('Halo, saya ingin bertanya tentang produk tekstil Atlantex by UD. Syaeful Mekar.');document.getElementById('mobileWa').href=waLink('Halo, saya ingin bertanya tentang produk kain.');document.getElementById('year').textContent=new Date().getFullYear();
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){const q=document.getElementById('search').value.toLowerCase().trim(),st=document.getElementById('statusFilter').value,cat=document.getElementById('categoryFilter').value;const rows=allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat));document.getElementById('count').textContent=`${rows.length} produk`;document.getElementById('products').innerHTML=rows.length?rows.map(p=>{let status=p.supply==='STOCK'?'Tersedia · konfirmasi':p.supply==='PO'?'PO · konfirmasi':'Perlu cek';let cls=p.supply==='PO'?'po':p.supply==='STOCK'?'':'check';let message=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;return `<article class="product"><div class="photo">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="placeholder">Foto produk belum ditambahkan<br><strong>${esc(p.code)}</strong></div>`}</div><div class="pbody"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.category||'')}<br>Warna/motif: ${esc([p.color,p.motif].filter(Boolean).join(' · ')||'Konfirmasi')}<br>Satuan: ${esc(p.unit||'Konfirmasi')}</div><span class="status ${cls}">${status}</span><a class="detail" target="_blank" rel="noopener" href="${waLink(message)}">Tanya produk</a></div></article>`}).join(''):'<div class="empty">Produk tidak ditemukan. Coba kata kunci lain atau hubungi kami melalui WhatsApp.</div>';}
+function render(){const q=document.getElementById('search').value.toLowerCase().trim(),st=document.getElementById('statusFilter').value,cat=document.getElementById('categoryFilter').value;const rows=allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat)&&(!window.ATX_FAV_ONLY||FAV.has(favKey(p))));document.getElementById('count').textContent=`${rows.length} produk`;document.getElementById('products').innerHTML=rows.length?rows.map(p=>{let status=p.supply==='STOCK'?'Tersedia · konfirmasi':p.supply==='PO'?'PO · konfirmasi':'Perlu cek';let cls=p.supply==='PO'?'po':p.supply==='STOCK'?'':'check';let message=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;return `<article class="product"><div class="photo"><button class="fv${FAV.has(favKey(p))?' on':''}" data-k="${esc(favKey(p))}" type="button" aria-label="Favorit">♥</button>${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="placeholder">Foto produk belum ditambahkan<br><strong>${esc(p.code)}</strong></div>`}</div><div class="pbody"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.category||'')}<br>Warna/motif: ${esc([p.color,p.motif].filter(Boolean).join(' · ')||'Konfirmasi')}<br>Satuan: ${esc(p.unit||'Konfirmasi')}</div><span class="status ${cls}">${status}</span><a class="detail" target="_blank" rel="noopener" href="${waLink(message)}">Tanya produk</a></div></article>`}).join(''):'<div class="empty">Produk tidak ditemukan. Coba kata kunci lain atau hubungi kami melalui WhatsApp.</div>';}
 document.getElementById('search').addEventListener('input',render);document.getElementById('statusFilter').addEventListener('change',render);document.getElementById('categoryFilter').addEventListener('change',()=>{document.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el.dataset.category===document.getElementById('categoryFilter').value));render();});
-function buildCategories(){const categories=[...new Set(allProducts.map(p=>(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));const select=document.getElementById('categoryFilter');const current=select.value;select.innerHTML='<option value="">Semua kategori kain</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(categories.includes(current))select.value=current;const carousel=document.getElementById('categoryCarousel');carousel.innerHTML=[{name:'Semua kategori',value:'',count:allProducts.length},...categories.map(c=>({name:c,value:c,count:allProducts.filter(p=>(p.category||'').trim()===c).length}))].map(c=>`<button type="button" class="category-card ${select.value===c.value?'active':''}" data-category="${esc(c.value)}"><strong>${esc(c.name)}</strong><span>${c.count} produk · Lihat katalog</span></button>`).join('');carousel.querySelectorAll('.category-card').forEach(btn=>btn.addEventListener('click',()=>{select.value=btn.dataset.category;carousel.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el===btn));render();document.getElementById('katalog').scrollIntoView({behavior:'smooth'});}));}
+function buildCategories(){const categories=[...new Set(allProducts.map(p=>(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));const select=document.getElementById('categoryFilter');const current=select.value;select.innerHTML='<option value="">Semua kategori kain</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(categories.includes(current))select.value=current;const carousel=document.getElementById('categoryCarousel');carousel.innerHTML=[{name:'Semua kategori',value:'',count:allProducts.length},...categories.map(c=>({name:c,value:c,count:allProducts.filter(p=>(p.category||'').trim()===c).length}))].map(c=>`<button type="button" class="category-card ${select.value===c.value?'active':''}" data-category="${esc(c.value)}"><strong>${esc(c.name)}</strong><span>${c.count} produk · Lihat katalog</span></button>`).join('');carousel.querySelectorAll('.category-card').forEach(btn=>btn.addEventListener('click',()=>{select.value=btn.dataset.category;carousel.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el===btn));render();location.hash=btn.dataset.category?'#/k/'+encodeURIComponent(btn.dataset.category):'#/produk';}));}
 
 async function loadSheet() {
   if (!SETTINGS.sheetApiUrl) {
@@ -730,7 +763,7 @@ html.cursor-ready #pd a,html.cursor-ready #pd button{cursor:pointer}
   const val=id=>document.getElementById(id).value;
   function shown(){
     const q=val('search').toLowerCase().trim(),st=val('statusFilter'),cat=val('categoryFilter');
-    return allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat));
+    return allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat)&&(!window.ATX_FAV_ONLY||FAV.has(favKey(p))));
   }
   function promo(p){
     const d=parseFloat(String(p.discount||'').replace(',','.'))||0;
@@ -825,6 +858,38 @@ html.cursor-ready #pd a,html.cursor-ready #pd button{cursor:pointer}
   }catch(err){intro.remove();root.classList.remove('in-lock')}
 })();
 </script>
+
+
+<script>
+(function(){
+  const d=document,B=d.body,sel=d.getElementById('categoryFilter');
+  const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
+  d.querySelectorAll('.bnav a').forEach(a=>a.innerHTML=ic(a.dataset.d));
+  function route(){
+    const p=location.hash.replace(/^#\/?/,'').split('/'),r=p[0];
+    const v=['cari','produk','fav','info'].includes(r)?r:r==='k'?'produk':'home';
+    B.dataset.v=v;window.ATX_FAV_ONLY=v==='fav';
+    sel.value=r==='k'?decodeURIComponent(p.slice(1).join('/')):'';
+    d.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el.dataset.category===sel.value));
+    render();
+    d.querySelectorAll('.bnav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+    d.querySelector('.bnav .mid').classList.toggle('on',v==='produk');
+    scrollTo(0,0);
+    if(v==='cari')setTimeout(()=>d.getElementById('search').focus(),80);
+  }
+  addEventListener('hashchange',route);route();
+  const car=d.getElementById('categoryCarousel');
+  function drawer(){d.querySelector('.mobile-links').innerHTML='<a href="#/produk">Semua produk</a>'+[...car.querySelectorAll('.category-card')].filter(b=>b.dataset.category).map(b=>`<a href="#/k/${encodeURIComponent(b.dataset.category)}">${b.querySelector('strong').innerHTML}</a>`).join('')}
+  new MutationObserver(drawer).observe(car,{childList:true});drawer();
+  d.getElementById('products').addEventListener('click',e=>{
+    const b=e.target.closest('.fv');if(!b)return;
+    const k=b.dataset.k;FAV.has(k)?FAV.delete(k):FAV.add(k);
+    try{localStorage.setItem('atx_fav',JSON.stringify([...FAV]))}catch(_){}
+    b.classList.toggle('on');if(window.ATX_FAV_ONLY)render();
+  });
+})();
+</script>
+
  
 </body>
 </html>
