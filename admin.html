@@ -402,6 +402,23 @@ S('btnStudio').onclick=()=>{S('sProd').innerHTML='<option value="">— pilih pro
 S('sClose').onclick=()=>S('studio').close();
 S('sDl').onclick=()=>S('cv').toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='atlantex-'+S('sTpl').value+'-'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png');
 S('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(S('sCap').value);toast('Caption disalin')}catch(e){toast('Gagal menyalin')}};
+async function bnLoad(){
+  const d=await call({action:'banner_list'});
+  $('#bnList').innerHTML=d.items.length?d.items.map(b=>`<div data-row="${b._row}" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)"><img src="${esc(driveThumb(b.link))}" alt="" style="width:96px;height:60px;object-fit:cover;border-radius:8px;background:var(--ink)"><span style="flex:1;font-size:13px;color:var(--muted)">Urutan ${esc(b.urutan)}</span><label class="sw"><input type="checkbox" data-a="bt" ${String(b.aktif).toUpperCase()==='YA'?'checked':''}><i></i></label><button class="btn ghost sm" data-a="bd" type="button">Hapus</button></div>`).join(''):'<p class="empty">Belum ada banner.</p>';
+}
+$('#btnBanner').onclick=async()=>{$('#bn').showModal();try{await bnLoad()}catch(err){toast(err.message)}};
+$('#bnClose').onclick=()=>$('#bn').close();
+$('#bnFile').onchange=async e=>{
+  const fs=[...e.target.files],st=$('#bnSt');
+  for(let i=0;i<fs.length;i++){
+    st.textContent='Mengunggah '+(i+1)+' dari '+fs.length+'…';
+    try{const b64=await shrink(fs[i]);const u=await call({action:'upload',name:'banner',data:b64});await call({action:'banner_add',link:u.url})}
+    catch(err){st.textContent='Gagal: '+err.message;e.target.value='';return}
+  }
+  st.textContent='Selesai ✓';e.target.value='';await bnLoad();
+};
+$('#bnList').addEventListener('click',async e=>{const b=e.target.closest('[data-a=bd]');if(!b||!confirm('Hapus banner ini?'))return;try{await call({action:'banner_delete',row:b.closest('[data-row]').dataset.row});await bnLoad()}catch(err){toast(err.message)}});
+$('#bnList').addEventListener('change',async e=>{if(e.target.dataset.a!=='bt')return;try{await call({action:'banner_toggle',row:e.target.closest('[data-row]').dataset.row,aktif:e.target.checked});toast('Tersimpan')}catch(err){toast(err.message)}});
 $('#btnOffer').onclick=()=>{PENAWARAN_URL?window.open(PENAWARAN_URL,'_blank','noopener'):toast('Isi PENAWARAN_URL di admin.html')};
 $('#btnLogout').onclick=()=>{sessionStorage.removeItem(KEY);pass='';location.reload()};
 
