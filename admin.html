@@ -91,6 +91,7 @@ dialog.wide{width:min(1000px,96vw)}
     <button class="btn main" id="btnAdd" type="button">+ Tambah produk</button>
     <button class="btn" id="btnOffer" type="button">Buat penawaran</button>
 <button class="btn" id="btnStudio" type="button">Studio postingan</button>
+<button class="btn" id="btnBanner" type="button">Banner beranda</button>
     <button class="btn" id="btnReload" type="button">Muat ulang</button>
     <button class="btn" id="btnLogout" type="button">Keluar</button>
   </header>
@@ -134,6 +135,16 @@ dialog.wide{width:min(1000px,96vw)}
    <div class="dbar"><button class="btn ghost" type="button" id="sCopy">Salin caption</button><button class="btn" type="button" id="sDl">Unduh PNG</button><button class="btn ghost" type="button" id="sClose">Tutup</button></div>
   </div>
   <div class="scv"><canvas id="cv"></canvas></div>
+ </div>
+</dialog>
+<dialog id="bn">
+ <div style="padding:20px">
+  <h2 style="margin:0 0 4px;color:var(--ink)">Banner beranda</h2>
+  <p style="margin:0 0 14px;color:var(--muted);font-size:13px">Unggah gambar banner yang sudah berisi tulisan (rasio 16:10, mis. 1600×1000). 1 gambar tampil diam, 2 atau lebih bisa digeser dan jalan otomatis.</p>
+  <input type="file" id="bnFile" accept="image/*" multiple>
+  <small id="bnSt" style="display:block;margin:6px 0 12px;color:var(--muted)"></small>
+  <div id="bnList"></div>
+  <div class="dbar"><button class="btn ghost" type="button" id="bnClose">Tutup</button></div>
  </div>
 </dialog>
 <div id="toast"></div>
