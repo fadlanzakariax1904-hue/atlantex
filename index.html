@@ -338,6 +338,60 @@ body[data-v=cari] #categoryFilter,body[data-v=cari] #statusFilter,body[data-v=fa
 .bnav a.on{color:#8fc0ff}
 .bnav .mid{width:64px;height:64px;margin-top:-34px;border-radius:50%;border:6px solid var(--paper);background:linear-gradient(145deg,#2f6db0,#123057);color:#fff;box-shadow:0 8px 20px rgba(18,48,87,.35)}
 .bnav .mid.on{box-shadow:0 0 0 3px #8fc0ff,0 8px 20px rgba(18,48,87,.35)}
+:root{--ez:cubic-bezier(.2,.8,.2,1)}
+body,button,input,select,textarea{font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.hero h1,.section h2,.contact h2,.location-card h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em}
+.brand,.brand-word,.feature b,.category-card strong,.pbody h3,.order-step h3,.order-number,.mobile-menu-head,.footer-brand{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.top{background:rgba(255,255,255,.82);border-bottom:1px solid rgba(213,222,236,.7)}
+.nav{min-height:60px!important}
+.brand{font-size:19px;font-weight:800;letter-spacing:.14em}
+.brand-logo{width:32px;height:32px;flex-basis:32px}
+.brand-word small{font-size:8px;letter-spacing:.12em}
+.menu-toggle{border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:none!important;transition:transform .18s var(--ez),background-color .2s var(--ez)}
+.hero{min-height:440px!important;border-radius:28px;box-shadow:0 18px 40px rgba(12,33,66,.22)}
+.hero h1{font-size:clamp(34px,9vw,52px);line-height:1.04;margin:14px 0 12px}
+.hero p{max-width:420px;font-size:14px;line-height:1.75}
+.eyebrow{font-size:10px;letter-spacing:.16em}
+.btnlight,.wa,.detail,.map-button{border-radius:999px;transition:transform .18s var(--ez),background-color .2s var(--ez),border-color .2s var(--ez),box-shadow .2s var(--ez),color .2s var(--ez)}
+.btnlight:active,.wa:active,.detail:active,.map-button:active,.menu-toggle:active{transform:scale(.96)}
+.btnlight{min-height:48px;padding:12px 22px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.wa,.map-button,.detail{background:var(--ink);border-color:var(--ink);color:#fff}
+.detail:hover,.wa:hover,.map-button:hover{background:var(--ink2);border-color:var(--ink2)}
+.contact{border-radius:28px}
+.location-card{border-radius:24px}
+.section{padding:40px 0!important}
+.sectionhead{margin-bottom:22px}
+.section h2{font-size:30px}
+.category-carousel{gap:8px;padding-bottom:6px}
+.category-card{flex:0 0 auto!important;min-height:0!important;flex-direction:row;align-items:center;padding:11px 18px!important;border:1px solid var(--line);border-radius:999px;background:#fff;transition:background-color .2s var(--ez),color .2s var(--ez),border-color .2s var(--ez),transform .18s var(--ez)}
+.category-card::before,.category-card span{display:none}
+.category-card strong{margin:0;font-size:13px;font-weight:600;letter-spacing:0;white-space:nowrap}
+.category-card:active{transform:scale(.96)}
+.tools{gap:8px;margin:8px 0 22px}
+.tools input,.tools select{min-height:48px;border:1px solid var(--line);border-radius:16px;background:#fff;font-size:14px;transition:border-color .2s var(--ez),box-shadow .2s var(--ez)}
+.tools input{padding-left:44px;border-radius:999px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b85' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 16px center/18px}
+.tools input:focus,.tools select:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(18,48,87,.08);outline:0}
+.product{border:1px solid rgba(213,222,236,.7)!important;border-radius:22px!important;box-shadow:0 8px 24px rgba(12,33,66,.07)!important;transition:transform .22s var(--ez),box-shadow .22s var(--ez)}
+@media(hover:hover){.product:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(12,33,66,.12)!important}}
+.photo{border-radius:16px}
+#katalog .catalog-grid .pbody{padding:12px 14px 16px}
+.pbody h3{margin:6px 0 4px;font-size:15px;font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.product-price{margin:0 0 8px;font-size:14px;font-weight:800}
+.meta{font-size:11px;line-height:1.7}
+.status{margin:8px 0 12px;padding:4px 10px;border-radius:99px}
+.fv{transition:transform .18s var(--ez),color .2s var(--ez)}
+.fv:active{transform:scale(.88)}
+.fv svg{width:18px;height:18px}
+.fv.on svg{fill:currentColor}
+.bnav{border-radius:30px 30px 0 0;box-shadow:0 -10px 30px rgba(12,33,66,.18)}
+.bnav a{position:relative;transition:color .18s var(--ez),transform .18s var(--ez)}
+.bnav a:active{transform:scale(.9)}
+.bnav svg{stroke-width:1.9}
+.bnav a.on{color:#9cc8ff}
+.bnav a.on:not(.mid)::after{content:"";position:absolute;bottom:12px;width:5px;height:5px;border-radius:50%;background:#9cc8ff}
+.mobile-menu{border-radius:0 28px 28px 0;transition:transform .25s var(--ez),visibility .25s}
+.menu-backdrop{transition-duration:.25s}
+@media(min-width:900px){body{max-width:1000px;padding-bottom:110px}.hero{min-height:520px!important;margin:14px 24px 0}#katalog .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.bnav{width:460px;bottom:18px;border-radius:30px}}
 
   
 </style>
@@ -345,6 +399,7 @@ body[data-v=cari] #categoryFilter,body[data-v=cari] #statusFilter,body[data-v=fa
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 </head>
 <body data-v="home">
 <script>try{document.documentElement.classList.add(sessionStorage.getItem('atx_intro')?'in-skip':'in-lock')}catch(e){document.documentElement.classList.add('in-lock')}</script>
@@ -416,7 +471,7 @@ let allProducts=SETTINGS.fallbackProducts;const favKey=p=>[p.name,p.color,p.moti
 const waLink=(msg)=>{const c=window.ATX_CUST||{};let m=msg;if(c.name||c.need)m+='\n\n'+(c.name?'Nama: '+c.name:'')+(c.name&&c.need?' · ':'')+(c.need?'Kebutuhan: '+c.need:'');return `https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(m)}`};
 document.getElementById('navWa').href=waLink('Halo, saya ingin bertanya tentang produk kain.');document.getElementById('contactWa').href=waLink('Halo, saya ingin bertanya tentang produk tekstil Atlantex by UD. Syaeful Mekar.');document.getElementById('mobileWa').href=waLink('Halo, saya ingin bertanya tentang produk kain.');document.getElementById('year').textContent=new Date().getFullYear();
 function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function render(){const q=document.getElementById('search').value.toLowerCase().trim(),st=document.getElementById('statusFilter').value,cat=document.getElementById('categoryFilter').value;const rows=allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat)&&(!window.ATX_FAV_ONLY||FAV.has(favKey(p))));document.getElementById('count').textContent=`${rows.length} produk`;document.getElementById('products').innerHTML=rows.length?rows.map(p=>{let status=p.supply==='STOCK'?'Tersedia · konfirmasi':p.supply==='PO'?'PO · konfirmasi':'Perlu cek';let cls=p.supply==='PO'?'po':p.supply==='STOCK'?'':'check';let message=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;return `<article class="product"><div class="photo"><button class="fv${FAV.has(favKey(p))?' on':''}" data-k="${esc(favKey(p))}" type="button" aria-label="Favorit">♥</button>${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="placeholder">Foto produk belum ditambahkan<br><strong>${esc(p.code)}</strong></div>`}</div><div class="pbody"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.category||'')}<br>Warna/motif: ${esc([p.color,p.motif].filter(Boolean).join(' · ')||'Konfirmasi')}<br>Satuan: ${esc(p.unit||'Konfirmasi')}</div><span class="status ${cls}">${status}</span><a class="detail" target="_blank" rel="noopener" href="${waLink(message)}">Tanya produk</a></div></article>`}).join(''):'<div class="empty">Produk tidak ditemukan. Coba kata kunci lain atau hubungi kami melalui WhatsApp.</div>';}
+function render(){const q=document.getElementById('search').value.toLowerCase().trim(),st=document.getElementById('statusFilter').value,cat=document.getElementById('categoryFilter').value;const rows=allProducts.filter(p=>[p.code,p.name,p.category,p.color,p.motif].join(' ').toLowerCase().includes(q)&&(!st||p.supply===st)&&(!cat||p.category===cat)&&(!window.ATX_FAV_ONLY||FAV.has(favKey(p))));document.getElementById('count').textContent=`${rows.length} produk`;document.getElementById('products').innerHTML=rows.length?rows.map(p=>{let status=p.supply==='STOCK'?'Tersedia · konfirmasi':p.supply==='PO'?'PO · konfirmasi':'Perlu cek';let cls=p.supply==='PO'?'po':p.supply==='STOCK'?'':'check';let message=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;return `<article class="product"><div class="photo"><button class="fv${FAV.has(favKey(p))?' on':''}" data-k="${esc(favKey(p))}" type="button" aria-label="Favorit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="placeholder">Foto produk belum ditambahkan<br><strong>${esc(p.code)}</strong></div>`}</div><div class="pbody"><div class="code">${esc(p.code)}</div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.category||'')}<br>Warna/motif: ${esc([p.color,p.motif].filter(Boolean).join(' · ')||'Konfirmasi')}<br>Satuan: ${esc(p.unit||'Konfirmasi')}</div><span class="status ${cls}">${status}</span><a class="detail" target="_blank" rel="noopener" href="${waLink(message)}">Tanya produk</a></div></article>`}).join(''):'<div class="empty">Produk tidak ditemukan. Coba kata kunci lain atau hubungi kami melalui WhatsApp.</div>';}
 document.getElementById('search').addEventListener('input',render);document.getElementById('statusFilter').addEventListener('change',render);document.getElementById('categoryFilter').addEventListener('change',()=>{document.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el.dataset.category===document.getElementById('categoryFilter').value));render();});
 function buildCategories(){const categories=[...new Set(allProducts.map(p=>(p.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));const select=document.getElementById('categoryFilter');const current=select.value;select.innerHTML='<option value="">Semua kategori kain</option>'+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');if(categories.includes(current))select.value=current;const carousel=document.getElementById('categoryCarousel');carousel.innerHTML=[{name:'Semua kategori',value:'',count:allProducts.length},...categories.map(c=>({name:c,value:c,count:allProducts.filter(p=>(p.category||'').trim()===c).length}))].map(c=>`<button type="button" class="category-card ${select.value===c.value?'active':''}" data-category="${esc(c.value)}"><strong>${esc(c.name)}</strong><span>${c.count} produk · Lihat katalog</span></button>`).join('');carousel.querySelectorAll('.category-card').forEach(btn=>btn.addEventListener('click',()=>{select.value=btn.dataset.category;carousel.querySelectorAll('.category-card').forEach(el=>el.classList.toggle('active',el===btn));render();location.hash=btn.dataset.category?'#/k/'+encodeURIComponent(btn.dataset.category):'#/produk';}));}
 
@@ -864,7 +919,8 @@ html.cursor-ready #pd a,html.cursor-ready #pd button{cursor:pointer}
 (function(){
   const d=document,B=d.body,sel=d.getElementById('categoryFilter');
   const ic=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>`;
-  d.querySelectorAll('.bnav a').forEach(a=>a.innerHTML=ic(a.dataset.d));
+  const LU=['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z','M3 11a8 8 0 1 0 16 0 8 8 0 1 0-16 0M21 21l-4.3-4.3','M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z','M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z','M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 16v-4M12 8h.01'];
+d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
   function route(){
     const p=location.hash.replace(/^#\/?/,'').split('/'),r=p[0];
     const v=['cari','produk','fav','info'].includes(r)?r:r==='k'?'produk':'home';
