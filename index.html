@@ -392,6 +392,18 @@ body,button,input,select,textarea{font-family:"Plus Jakarta Sans",system-ui,-app
 .mobile-menu{border-radius:0 28px 28px 0;transition:transform .25s var(--ez),visibility .25s}
 .menu-backdrop{transition-duration:.25s}
 @media(min-width:900px){body{max-width:1000px;padding-bottom:110px}.hero{min-height:520px!important;margin:14px 24px 0}#katalog .catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.bnav{width:460px;bottom:18px;border-radius:30px}}
+.hero{padding:0!important;min-height:0!important;aspect-ratio:16/10;background:#0c2142}
+.hero::before,.hero::after{display:none!important}
+.hero .hero-inner{position:absolute!important;z-index:3;left:0;right:0;bottom:0;margin:0!important;width:auto!important;padding:0 0 22px 22px}
+.hero .eyebrow,.hero h1,.hero p,.hero .btnrow a:first-child{display:none!important}
+.hero .btnrow{margin:0}
+.hero .btnrow a{background:#fff!important;color:#123057!important;border:0!important;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.hbn{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
+.hbt{display:flex;height:100%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hbt img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.hbd{position:absolute;z-index:4;right:18px;bottom:30px;display:flex;gap:6px}
+.hbd i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.55);transition:width .25s,background .25s}
+.hbd i.on{width:20px;border-radius:4px;background:#fff}
 
   
 </style>
@@ -426,7 +438,7 @@ body,button,input,select,textarea{font-family:"Plus Jakarta Sans",system-ui,-app
   <a class="wa" id="mobileWa" href="#kontak">WhatsApp</a>
 </aside>
 <main id="home">
-<section class="hero"><div class="wrap hero-inner"><div data-reveal><div class="eyebrow">Textile Sourcing &amp; Trading · Bandung</div><h1>Solusi tekstil untuk bisnis dan kebutuhan Anda.</h1><p>Temukan pilihan kain kualitas premium. Kami membantu kebutuhan eceran maupun grosir dengan konfirmasi stok, spesifikasi, dan harga sebelum transaksi.</p><div class="btnrow"><a class="btnlight" href="#/produk">Jelajahi Katalog ↓</a><a class="btnlight" style="background:transparent;color:white;border:1px solid #ffffff88" href="#/info">Tanya Ketersediaan</a></div></div></div></section>
+<section class="hero"><div class="hbn" id="hbn"></div><div class="wrap hero-inner"><div data-reveal><div class="eyebrow">Textile Sourcing &amp; Trading · Bandung</div><h1>Solusi tekstil untuk bisnis dan kebutuhan Anda.</h1><p>Temukan pilihan kain kualitas premium. Kami membantu kebutuhan eceran maupun grosir dengan konfirmasi stok, spesifikasi, dan harga sebelum transaksi.</p><div class="btnrow"><a class="btnlight" href="#/produk">Jelajahi Katalog ↓</a><a class="btnlight" style="background:transparent;color:white;border:1px solid #ffffff88" href="#/info">Tanya Ketersediaan</a></div></div></div></section>
 <section class="section editorial-story" id="tentang"><div class="wrap"><div class="story-layout"><div class="story-visual" data-reveal><img src="./hero-atlantex.png" alt="Tekstil Atlantex" loading="lazy"><div class="story-visual-caption">Textile Sourcing &amp; Trading · Bandung</div></div><div class="story-copy"><div class="sectionhead" data-reveal><div><h2>Mengapa Atlantex?</h2><p>Informasi jelas sebelum Anda memesan.</p></div></div><div class="features"><div class="feature" data-reveal><div>◈</div><b>Pilihan tekstil beragam</b><p>Temukan jenis, warna, dan motif kain untuk kebutuhan usaha maupun personal.</p></div><div class="feature" data-reveal><div>✓</div><b>Stok dan harga terkonfirmasi</b><p>Kami membantu memeriksa ketersediaan, spesifikasi, dan harga sebelum transaksi.</p></div><div class="feature" data-reveal><div>▤</div><b>Eceran maupun grosir</b><p>Sampaikan jumlah dan kebutuhan Anda agar kami dapat membantu mencari pilihan yang sesuai.</p></div></div></div></div></div></section>
 <section class="editorial-ribbon" aria-label="ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA"><div class="ribbon-track"><span>ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span><span aria-hidden="true">ATLANTEX FUR AND TEXTILE BANDUNG INDONESIA</span></div></section>
 <section class="section" id="kategori"><div class="wrap"><div class="sectionhead"><div><h2 data-reveal>Jelajahi kategori</h2><p data-reveal>Geser untuk melihat kategori tekstil lainnya.</p></div></div></div><div class="category-carousel" id="categoryCarousel" aria-label="Kategori tekstil"></div></section>
@@ -513,6 +525,7 @@ async function loadSheet() {
       buildCategories();
     }
 
+    if (window.setBanners) setBanners(data.banners);
     if (data.whatsappNumber) {
       SETTINGS.whatsapp = data.whatsappNumber;
     }
@@ -946,6 +959,24 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
 })();
 </script>
 
+<script>
+(function(){
+  const box=document.getElementById('hbn');if(!box)return;
+  let n=0,i=0,timer,sx=null,track,dots;
+  function go(k){i=(k+n)%n;track.style.transform='translateX(-'+i*100+'%)';[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}
+  function auto(){clearInterval(timer);if(n>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>go(i+1),4500)}
+  window.setBanners=function(list){
+    list=(list&&list.length)?list:['./hero-atlantex.png'];n=list.length;i=0;
+    box.innerHTML='<div class="hbt">'+list.map((u,k)=>'<img src="'+String(u).replace(/"/g,'&quot;')+'" alt="Banner Atlantex" decoding="async" loading="'+(k?'lazy':'eager')+'" draggable="false">').join('')+'</div>'+(n>1?'<div class="hbd">'+list.map(()=>'<i></i>').join('')+'</div>':'');
+    track=box.firstChild;dots=box.querySelector('.hbd')||document.createElement('div');
+    if(n>1){go(0);auto()}
+  };
+  box.addEventListener('pointerdown',e=>{sx=e.clientX;clearInterval(timer)});
+  box.addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(n>1&&Math.abs(d)>40)go(i+(d<0?1:-1));auto()});
+  box.addEventListener('pointercancel',()=>{sx=null;auto()});
+  setBanners([]);
+})();
+</script>
  
 </body>
 </html>
