@@ -520,12 +520,16 @@ async function loadSheet() {
         price: p["Harga"] || "Konfirmasi harga",
         discount: p["Diskon"] || "",
         photo: p["Link Foto"] || "",
-        description: p["Deskripsi"] || ""
+        description: p["Deskripsi"] || "",
+        popular: String(p["Populer"] || "").trim().toUpperCase() === "YA"
       }));
       buildCategories();
     }
 
     if (window.setBanners) setBanners(data.banners);
+    window.ATX_CATS = Array.isArray(data.categories) ? data.categories : [];
+    window.dispatchEvent(new Event("atx-data"));
+
     if (data.whatsappNumber) {
       SETTINGS.whatsapp = data.whatsappNumber;
     }
@@ -977,6 +981,119 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
   setBanners([]);
 })();
 </script>
+
+<script>
+<!-- === TAMBAHAN KATEGORI IKON (Populer, Baru, kategori dari Sheet) === -->
+<style>
+#katbar{padding:16px 0 0}
+.kat-row{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.kat-row::-webkit-scrollbar{display:none}
+.kat-tile{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
+.kat-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:19px;border:1px solid var(--line);background:#fff;color:var(--ink);transition:background-color .2s var(--ez),color .2s var(--ez),border-color .2s var(--ez),transform .18s var(--ez)}
+.kat-ico i{display:block;width:26px;height:26px;background:currentColor;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.kat-ico img{width:26px;height:26px;object-fit:contain}
+.kat-tile:active .kat-ico{transform:scale(.94)}
+.kat-tile.on .kat-ico{background:var(--ink);border-color:var(--ink);color:#fff}
+.kat-tile span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink)}
+body[data-v=home] #katbar,body[data-v=produk] #katbar{display:block!important}
+body[data-v=home] #kategori{display:none!important}
+</style>
+<script>
+(function(){
+  'use strict';
+  const NEW_COUNT=10; /* jumlah produk terbaru yang dianggap "Baru" */
+  const d=document,hero=d.querySelector('.hero');
+  if(!hero)return;
+  const sec=d.createElement('div');
+  sec.id='katbar';
+  sec.innerHTML='<div class="kat-row" id="katRow" role="list" aria-label="Kategori"></div>';
+  hero.insertAdjacentElement('afterend',sec);
+  const row=d.getElementById('katRow');
+
+  /* ikon bawaan (dipakai bila PNG belum diunggah di admin) */
+  const IC={
+    populer:'M13 2 3 14h9l-1 8 10-12h-9z',
+    baru:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z|M19 3v4M17 5h4',
+    shirt:'M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z',
+    jacket:'M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z|M12 6v16',
+    teddy:'M4 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0|M14 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0|M5 14a7 7 0 1 0 14 0 7 7 0 1 0-14 0|M9.5 13h.01|M14.5 13h.01|M10.5 16.5q1.5 1 3 0',
+    fur:'M3 8q3-3 6 0t6 0t6 0|M3 13q3-3 6 0t6 0t6 0|M3 18q3-3 6 0t6 0t6 0',
+    velvet:'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z',
+    kain:'M12 2 2 7l10 5 10-5z|M2 17l10 5 10-5|M2 12l10 5 10-5'
+  };
+  const KW=[
+    [/hoodie|sweater|kaos|baju|jersey|kemeja|crewneck/i,'shirt'],
+    [/jaket|jacket|parka|bomber|coat/i,'jacket'],
+    [/boneka|plush|doll|teddy|mainan/i,'teddy'],
+    [/bulu|fur|rasfur|furry|fleece/i,'fur'],
+    [/velvet|beludru|satin|sutra|silk/i,'velvet']
+  ];
+  const svg=p=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p.split('|').map(x=>'<path d="'+x+'"/>').join('')+'</svg>');
+  const guess=n=>{for(const [re,k] of KW)if(re.test(n))return IC[k];return IC.kain};
+  function icoHtml(path,icon){
+    icon=String(icon||'').trim();
+    if(/^data:image\/(png|webp|jpeg);base64,[\w+\/=]+$/.test(icon))return `<i style="--m:url('${icon}')"></i>`;
+    if(/^https?:\/\//i.test(icon))return `<img src="${esc(icon)}" alt="" loading="lazy">`;
+    return `<i style="--m:url('${svg(path)}')"></i>`;
+  }
+
+  let FULL=null,FILT=null,keep=false;
+
+  function build(){
+    const prods=(allProducts!==FILT?allProducts:FULL)||[];
+    const have=new Set(prods.map(p=>String(p.category||'').trim()));
+    let cats=(window.ATX_CATS&&window.ATX_CATS.length)?window.ATX_CATS.map(c=>({name:String(c.name||'').trim(),icon:c.icon||''})):[...have].filter(Boolean).map(n=>({name:n,icon:''}));
+    cats=cats.filter(c=>c.name&&have.has(c.name));
+    const tiles=[{k:'populer',name:'Populer',html:icoHtml(IC.populer,'')},{k:'baru',name:'Baru',html:icoHtml(IC.baru,'')}]
+      .concat(cats.map(c=>({k:'c:'+c.name,name:c.name,html:icoHtml(guess(c.name),c.icon)})));
+    row.innerHTML=tiles.map(t=>`<button type="button" class="kat-tile" role="listitem" data-k="${esc(t.k)}"><span class="kat-ico">${t.html}</span><span>${esc(t.name)}</span></button>`).join('');
+    mark();
+  }
+  function mark(){
+    const sel=d.getElementById('categoryFilter').value,sp=window.ATX_SPECIAL,v=d.body.dataset.v;
+    row.querySelectorAll('.kat-tile').forEach(t=>{
+      const k=t.dataset.k;
+      t.classList.toggle('on',v!=='home'&&(sp?k===sp:(sel!==''&&k==='c:'+sel)));
+    });
+  }
+
+  /* Populer/Baru memakai daftar produk sementara agar filter, pencarian, dan dialog detail tetap sinkron */
+  const r0=render;
+  render=function(){
+    if(allProducts!==FILT)FULL=allProducts;
+    const sp=window.ATX_SPECIAL;
+    if(sp&&FULL){
+      FILT=sp==='populer'?FULL.filter(p=>p.popular):FULL.slice(-NEW_COUNT).reverse();
+      allProducts=FILT;
+    }else{
+      FILT=null;
+      allProducts=FULL;
+    }
+    r0();
+    if(sp){const c=d.getElementById('count');c.textContent+=' · '+(sp==='populer'?'Populer':'Baru')}
+    mark();
+  };
+
+  row.addEventListener('click',e=>{
+    const t=e.target.closest('.kat-tile');
+    if(!t)return;
+    const k=t.dataset.k;
+    let hash;
+    if(k==='populer'||k==='baru'){window.ATX_SPECIAL=k;hash='#/produk'}
+    else{window.ATX_SPECIAL=null;hash='#/k/'+encodeURIComponent(k.slice(2))}
+    if(location.hash===hash){render();scrollTo(0,0)}
+    else{keep=!!window.ATX_SPECIAL;location.hash=hash}
+  });
+  addEventListener('hashchange',()=>{
+    if(keep){keep=false;return}
+    if(window.ATX_SPECIAL){window.ATX_SPECIAL=null;render()}
+  });
+  addEventListener('atx-data',build);
+  build();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN KATEGORI IKON === -->
+
  
 </body>
 </html>
