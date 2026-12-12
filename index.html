@@ -1093,6 +1093,115 @@ body[data-v=home] #kategori{display:none!important}
 </script>
 <!-- === AKHIR TAMBAHAN KATEGORI IKON === -->
 
+<!-- === TAMBAHAN TOP PICKS (kartu geser di bawah kategori) === -->
+<style>
+#toppicks{padding:6px 0 0}
+.tp-head{display:flex;align-items:baseline;justify-content:space-between;padding:6px 16px 8px}
+.tp-head h2{margin:0;font:700 19px/1.2 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+.tp-head a{font-size:12px;font-weight:700;color:var(--muted)}
+.tp-row{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 18px;scroll-snap-type:x mandatory;scroll-padding-left:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tp-row::-webkit-scrollbar{display:none}
+.tp-card{position:relative;flex:0 0 158px;scroll-snap-align:start;padding:8px 8px 12px;border:1px solid rgba(213,222,236,.7);border-radius:22px;background:#fff;box-shadow:0 8px 24px rgba(12,33,66,.07);cursor:pointer}
+.tp-photo{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:var(--ink)}
+.tp-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.tp-ph{display:grid;place-items:center;height:100%;padding:8px;color:#d3e1f7;font-size:10px;letter-spacing:.12em;text-align:center}
+.tp-fv{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#5b6b85;cursor:pointer}
+.tp-fv svg{width:16px;height:16px}
+.tp-fv.on{color:#d64545}
+.tp-fv.on svg{fill:currentColor}
+.tp-body{padding:10px 40px 0 4px}
+.tp-body h3{display:-webkit-box;margin:0 0 3px;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--ink);font:700 14px/1.25 "Plus Jakarta Sans",system-ui,sans-serif}
+.tp-meta{overflow:hidden;color:var(--muted);font-size:11px;white-space:nowrap;text-overflow:ellipsis}
+.tp-price{margin-top:6px;color:var(--ink);font-size:13px;line-height:1.4}
+.tp-price s{display:block;color:var(--muted);font-size:11px}
+.tp-price b{font-weight:800}
+.tp-wa{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff}
+.tp-wa svg{width:16px;height:16px}
+.tp-empty{padding:10px 0;color:var(--muted);font-size:13px}
+body[data-v=home] #toppicks{display:block!important}
+body[data-v=home] #toppicks.tp-none{display:none!important}
+</style>
+<script>
+(function(){
+  'use strict';
+  const d=document,anchor=d.getElementById('katbar')||d.querySelector('.hero');
+  if(!anchor)return;
+  const sec=d.createElement('div');
+  sec.id='toppicks';
+  sec.innerHTML='<div class="tp-head"><h2 id="tpTitle">Top Picks</h2><a href="#/produk" id="tpAll">Lihat semua</a></div><div class="tp-row" id="tpRow"></div>';
+  anchor.insertAdjacentElement('afterend',sec);
+  const row=d.getElementById('tpRow');
+  const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+  const CHAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+  let key='populer';
+
+  function priceHtml(p){
+    const disc=parseFloat(String(p.discount||'').replace(',','.'))||0;
+    const m=String(p.price||'').replace(/,\d{1,2}(?!\d)/,'').match(/\d[\d.]*/),n=m?+m[0].replace(/\D/g,''):0;
+    if(n>=1000){
+      if(disc>0&&disc<100)return `<s>${rp(n)}</s><b>${rp(n*(100-disc)/100)}</b>`;
+      return `<b>${rp(n)}</b>`;
+    }
+    return `<b>${esc(p.price||'Konfirmasi harga')}</b>`;
+  }
+
+  /* Populer dulu; kalau belum ada yang ditandai, pakai produk terbaru */
+  function pick(){
+    const all=allProducts||[],pop=all.filter(p=>p.popular);
+    return pop.length?{items:pop.slice(0,10),key:'populer'}:{items:all.slice(-10).reverse(),key:'baru'};
+  }
+
+  function build(){
+    const r=pick();
+    key=r.key;
+    d.getElementById('tpTitle').textContent=key==='populer'?'Top Picks':'Produk Terbaru';
+    sec.classList.toggle('tp-none',!r.items.length);
+    row.innerHTML=r.items.map(p=>{
+      const k=favKey(p),on=FAV.has(k);
+      const msg=`Halo Atlantex, saya tertarik dengan ${p.name} (kode ${p.code}). Mohon konfirmasi stok, harga, dan satuan ${p.unit||'produk'} terbaru.`;
+      return `<article class="tp-card" data-code="${esc(p.code)}" data-name="${esc(p.name)}">
+        <div class="tp-photo">${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="tp-ph">${esc(p.code)}</div>`}<button class="tp-fv${on?' on':''}" type="button" data-k="${esc(k)}" aria-label="Favorit">${HEART}</button></div>
+        <div class="tp-body"><h3>${esc(p.name)}</h3><div class="tp-meta">${esc([p.color,p.category].filter(Boolean).join(' · '))}</div><div class="tp-price">${priceHtml(p)}</div></div>
+        <a class="tp-wa" target="_blank" rel="noopener" href="${waLink(msg)}" aria-label="Tanya via WhatsApp">${CHAT}</a>
+      </article>`;
+    }).join('');
+  }
+
+  row.addEventListener('click',e=>{
+    const fv=e.target.closest('.tp-fv');
+    if(fv){
+      const k=fv.dataset.k;
+      FAV.has(k)?FAV.delete(k):FAV.add(k);
+      try{localStorage.setItem('atx_fav',JSON.stringify([...FAV]))}catch(_){}
+      fv.classList.toggle('on',FAV.has(k));
+      d.querySelectorAll('#products .fv').forEach(x=>{if(x.dataset.k===k)x.classList.toggle('on',FAV.has(k))});
+      return;
+    }
+    if(e.target.closest('.tp-wa'))return;
+    const card=e.target.closest('.tp-card');
+    if(!card)return;
+    /* buka dialog detail yang sama dengan kartu katalog */
+    const t=[...d.querySelectorAll('#products .product')].find(c=>{
+      const code=c.querySelector('.code'),h=c.querySelector('h3');
+      return code&&h&&code.textContent.trim()===card.dataset.code&&h.textContent.trim()===card.dataset.name;
+    });
+    const ph=t&&t.querySelector('.photo');
+    if(ph)ph.click();
+  });
+
+  d.getElementById('tpAll').addEventListener('click',e=>{
+    e.preventDefault();
+    const tile=d.querySelector('.kat-tile[data-k="'+key+'"]');
+    if(tile)tile.click();else location.hash='#/produk';
+  });
+
+  addEventListener('atx-data',build);
+  build();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN TOP PICKS === -->
+
  
 </body>
 </html>
