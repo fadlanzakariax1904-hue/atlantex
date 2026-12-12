@@ -993,7 +993,7 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
 .kat-ico img{width:26px;height:26px;object-fit:contain;filter:brightness(0) invert(1)}
 .kat-tile:active .kat-ico{transform:scale(.94)}
 .kat-tile.on .kat-ico{background:#2f6db0;border-color:#9cc8ff;color:#fff;box-shadow:0 0 0 3px rgba(156,200,255,.35)}
-.kat-tile span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink)}
+.kat-tile>span:last-child{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink)}
 body[data-v=home] #katbar,body[data-v=produk] #katbar{display:block!important}
 body[data-v=home] #kategori{display:none!important}
 </style>
