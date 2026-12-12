@@ -990,7 +990,7 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
 .kat-tile{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
 .kat-ico{display:grid;place-items:center;width:58px;height:58px;border-radius:19px;border:1px solid var(--ink);background:var(--ink);color:#fff;transition:background-color .2s var(--ez),color .2s var(--ez),border-color .2s var(--ez),transform .18s var(--ez)}
 .kat-ico i{display:block;width:26px;height:26px;background:currentColor;-webkit-mask-image:var(--m);mask-image:var(--m);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
-.kat-ico img{width:26px;height:26px;object-fit:contain}
+.kat-ico img{width:26px;height:26px;object-fit:contain;filter:brightness(0) invert(1)}
 .kat-tile:active .kat-ico{transform:scale(.94)}
 .kat-tile.on .kat-ico{background:#2f6db0;border-color:#9cc8ff;color:#fff;box-shadow:0 0 0 3px rgba(156,200,255,.35)}
 .kat-tile span{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:600;color:var(--ink)}
@@ -1031,9 +1031,9 @@ body[data-v=home] #kategori{display:none!important}
   const guess=n=>{for(const [re,k] of KW)if(re.test(n))return IC[k];return IC.kain};
   function icoHtml(path,icon){
     icon=String(icon||'').trim();
-    if(/^data:image\/(png|webp|jpeg);base64,[\w+\/=]+$/.test(icon))return `<i style="--m:url('${icon}')"></i>`;
+    if(/^data:image\/(png|webp|jpeg);base64,[\w+\/=]+$/.test(icon))return `<img src="${icon}" alt="">`;
     if(/^https?:\/\//i.test(icon))return `<img src="${esc(icon)}" alt="" loading="lazy">`;
-    return `<i style="--m:url('${svg(path)}')"></i>`;
+    return `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path.split('|').map(x=>'<path d="'+x+'"/>').join('')}</svg>`;
   }
 
   let FULL=null,FILT=null,keep=false;
