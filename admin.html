@@ -673,6 +673,140 @@ decorate();
 })();
 </script>
 <!-- === AKHIR TAMBAHAN === -->
+
+<script>
+<!-- === TAMBAHAN KATEGORI & POPULER === -->
+<style>
+.star{min-width:36px}
+.star.on{color:#b27a00;border-color:#b27a00;background:#fff6dd}
+#kat .box{padding:22px}
+#kat h2{margin:0 0 6px;color:var(--ink)}
+#kat .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+#kat table{min-width:640px}
+#kat input[type=number],#kat select{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+#kat input[type=number]{width:72px}
+.kic{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:#e4e7f4;overflow:hidden}
+.kic img{width:30px;height:30px;object-fit:contain}
+.kic span{font-size:10px;color:var(--muted)}
+.kup{position:relative;overflow:hidden;display:inline-flex}
+.kup input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<script>
+(function(){
+  /* --- kolom Populer di form produk: pilihan YA / TIDAK --- */
+  const fh0=fieldHtml;
+  fieldHtml=function(h,val){
+    if(h==='Populer')return `<label>Populer (tampil di tile "Populer")<select name="Populer">${['TIDAK','YA'].map(o=>`<option ${String(val||'TIDAK').toUpperCase()===o?'selected':''}>${o}</option>`).join('')}</select></label>`;
+    return fh0(h,val);
+  };
+
+  /* --- isian Kategori di form produk memberi saran dari kategori yang sudah ada --- */
+  const of0=openForm;
+  openForm=function(p){
+    of0(p);
+    const k=document.querySelector('#fields [name="Kategori"]');
+    if(!k)return;
+    let dl=document.getElementById('dlKat');
+    if(!dl){dl=document.createElement('datalist');dl.id='dlKat';document.body.appendChild(dl)}
+    dl.innerHTML=[...new Set(rows.map(r=>String(r['Kategori']||'').trim()).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+    k.setAttribute('list','dlKat');
+  };
+
+  /* --- tombol bintang Populer di tabel --- */
+  function stars(){
+    document.querySelectorAll('#tb tr[data-row]').forEach(tr=>{
+      if(tr.querySelector('.star'))return;
+      const p=rows.find(r=>r._row==tr.dataset.row),acts=tr.querySelector('.acts');
+      if(!p||!acts)return;
+      const on=String(p['Populer']||'').toUpperCase()==='YA';
+      const b=document.createElement('button');
+      b.type='button';b.className='btn ghost sm star'+(on?' on':'');b.dataset.star='1';
+      b.title='Tandai produk populer';b.setAttribute('aria-label','Populer');b.textContent=on?'★':'☆';
+      acts.prepend(b);
+    });
+  }
+  new MutationObserver(stars).observe($('#tb'),{childList:true});
+  stars();
+  $('#tb').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-star]');
+    if(!b)return;
+    const p=rows.find(r=>r._row==b.closest('tr').dataset.row);
+    if(!p)return;
+    const on=String(p['Populer']||'').toUpperCase()!=='YA';
+    b.disabled=true;
+    try{
+      await call({action:'save',data:{_row:p._row,'Populer':on?'YA':'TIDAK'}});
+      p['Populer']=on?'YA':'TIDAK';
+      b.classList.toggle('on',on);b.textContent=on?'★':'☆';
+      toast(on?'Ditandai populer':'Populer dihapus');
+    }catch(err){toast(err.message)}
+    b.disabled=false;
+  });
+
+  /* --- Kelola kategori --- */
+  $('#btnReload').insertAdjacentHTML('beforebegin','<button class="btn" id="btnKat" type="button">Kelola kategori</button>');
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="kat" class="wide"><div class="box">
+<h2>Kelola kategori</h2>
+<p class="hint">Kategori baru muncul sendiri setelah kolom Kategori pada produk diisi. Di sini Anda mengatur ikon, urutan, dan tampil/sembunyi. Perubahan tersimpan otomatis. Ikon terbaik: PNG satu warna, latar transparan, sekitar 128×128 px (di website diwarnai mengikuti tema).</p>
+<div class="wrapt"><table><thead><tr><th>Ikon</th><th>Kategori</th><th>Urutan</th><th>Tampil</th><th></th></tr></thead><tbody id="katBody"></tbody></table></div>
+<div class="dbar"><button class="btn ghost" id="katClose" type="button">Tutup</button></div>
+</div></dialog>`);
+  let kats=[];
+  const icoShow=v=>{
+    v=String(v||'').trim();
+    if(/^data:image\//.test(v))return `<img src="${esc(v)}" alt="">`;
+    if(/^https?:\/\//i.test(v))return `<img src="${esc(driveThumb(v))}" alt="">`;
+    return '<span>otomatis</span>';
+  };
+  function drawKat(){
+    $('#katBody').innerHTML=kats.map(k=>`<tr data-row="${k._row}">
+      <td><div class="kic">${icoShow(k['Icon'])}</div></td>
+      <td><b>${esc(k['Nama Kategori'])}</b></td>
+      <td><input type="number" min="1" step="1" data-f="Urutan" value="${esc(k['Urutan'])}"></td>
+      <td><select data-f="Tampil">${['YA','TIDAK'].map(o=>`<option ${String(k['Tampil']||'YA').trim().toUpperCase()===o?'selected':''}>${o}</option>`).join('')}</select></td>
+      <td><div class="acts"><span class="btn ghost sm kup">Unggah ikon<input type="file" accept="image/*" data-up="1"></span><button class="btn ghost sm" type="button" data-clr="1">Hapus ikon</button></div></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada kategori. Isi kolom Kategori pada produk terlebih dahulu.</td></tr>';
+  }
+  async function loadKat(){const r=await call({action:'catlist'});kats=r.categories||[];drawKat()}
+  async function saveKat(tr,data){
+    const k=kats.find(x=>x._row==tr.dataset.row);
+    if(!k)return;
+    try{
+      await call({action:'catsave',row:k._row,name:k['Nama Kategori'],data});
+      Object.assign(k,data);toast('Tersimpan');drawKat();
+    }catch(err){toast(err.message)}
+  }
+  function toIcon(file){return new Promise((res,rej)=>{
+    const im=new Image(),u=URL.createObjectURL(file);
+    im.onload=()=>{
+      const S=96,c=document.createElement('canvas');c.width=c.height=S;
+      const k=Math.min(S/im.width,S/im.height),w=im.width*k,h=im.height*k;
+      c.getContext('2d').drawImage(im,(S-w)/2,(S-h)/2,w,h);
+      URL.revokeObjectURL(u);
+      const out=c.toDataURL('image/png');
+      out.length>45000?rej(new Error('Ikon terlalu rumit, pakai gambar yang lebih sederhana')):res(out);
+    };
+    im.onerror=()=>rej(new Error('File bukan gambar'));
+    im.src=u;
+  })}
+  $('#katBody').addEventListener('change',async e=>{
+    const tr=e.target.closest('tr');
+    if(!tr)return;
+    if(e.target.dataset.up&&e.target.files[0]){
+      try{await saveKat(tr,{'Icon':await toIcon(e.target.files[0])})}catch(err){toast(err.message)}
+      return;
+    }
+    const f=e.target.dataset.f;
+    if(f)saveKat(tr,{[f]:e.target.value});
+  });
+  $('#katBody').addEventListener('click',e=>{
+    if(e.target.dataset.clr)saveKat(e.target.closest('tr'),{'Icon':''});
+  });
+  $('#btnKat').onclick=async()=>{try{await loadKat();$('#kat').showModal()}catch(err){toast(err.message)}};
+  $('#katClose').onclick=()=>$('#kat').close();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN KATEGORI & POPULER === -->
+
  
  
 </body>
