@@ -972,9 +972,26 @@ decorate();
     }catch(err){toast(err.message)}
     b.disabled=false;
   };
+
+  /* tabel produk: kolom Harga menampilkan ringkasan harga bertingkat, jadi kelihatan sudah tersimpan */
+  function tierCells(){
+    document.querySelectorAll('#tb tr[data-row]').forEach(tr=>{
+      const p=rows.find(r=>r._row==tr.dataset.row),cell=tr.cells[3];
+      if(!p||!cell)return;
+      const ps=parse(p['Harga Bertingkat']).map(t=>parseInt(String(t.p).replace(/\D/g,''),10)).filter(n=>n>0);
+      if(!ps.length)return;
+      const txt='Mulai Rp '+Math.min.apply(null,ps).toLocaleString('id-ID');
+      if(cell.dataset.tp===txt)return;
+      cell.dataset.tp=txt;
+      cell.innerHTML='<b>'+esc(txt)+'</b><br><small style="color:var(--muted)">'+ps.length+' tingkat</small>';
+    });
+  }
+  new MutationObserver(tierCells).observe($('#tb'),{childList:true});
+  tierCells();
 })();
 </script>
 <!-- === AKHIR TAMBAHAN HARGA BERTINGKAT & SATUAN === -->
+
 
   
 </body>
