@@ -807,7 +807,70 @@ decorate();
 </script>
 <!-- === AKHIR TAMBAHAN KATEGORI & POPULER === -->
 
- 
+ <!-- === TAMBAHAN ATUR TOP PICKS (admin) === -->
+<style>
+#tp .box{padding:22px}
+#tp h2{margin:0 0 6px;color:var(--ink)}
+#tp .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+#tp .tpbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#tp .tpbar input{flex:1;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:6px}
+#tp .tpn{font-weight:700;color:var(--ink);white-space:nowrap}
+#tpList{max-height:56vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.tpi{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.tpi:last-child{border-bottom:0}
+.tpi .thumb{flex:0 0 44px}
+.tpi .nm{flex:1;min-width:0}
+</style>
+<script>
+(function(){
+  const isOn=p=>String(p['Populer']||'').toUpperCase()==='YA';
+  const tampil=p=>String(p['Status Publikasi']).toUpperCase()===SHOW;
+  $('#btnReload').insertAdjacentHTML('beforebegin','<button class="btn" id="btnTp" type="button">Atur Top Picks</button>');
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="tp" class="wide"><div class="box">
+<h2>Atur Top Picks</h2>
+<p class="hint">Produk yang dicentang tampil di bagian Top Picks pada beranda website (maksimal 10, urut seperti di Sheet) dan di tile Populer. Hanya produk yang tampil di web yang ada di daftar ini.</p>
+<div class="tpbar"><input id="tpQ" type="search" placeholder="Cari kode, nama, warna…"><span class="tpn" id="tpN"></span></div>
+<div id="tpList"></div>
+<div class="dbar"><button class="btn ghost" id="tpClose" type="button">Tutup</button></div>
+</div></dialog>`);
+
+  function count(){
+    const n=rows.filter(p=>tampil(p)&&isOn(p)).length;
+    $('#tpN').textContent=n+' dipilih'+(n>10?' (10 pertama yang tampil)':'');
+  }
+  function draw(){
+    const q=$('#tpQ').value.toLowerCase().trim();
+    const list=rows.filter(p=>tampil(p)&&(!q||[p['Kode Variasi'],p['Nama Produk'],p['Kategori'],p['Warna'],p['Motif']].join(' ').toLowerCase().includes(q)));
+    list.sort((a,b)=>isOn(b)-isOn(a));
+    $('#tpList').innerHTML=list.map(p=>{
+      const th=driveThumb(p['Link Foto']);
+      return `<div class="tpi" data-row="${p._row}">${th?`<img class="thumb" src="${esc(th)}" alt="" loading="lazy">`:'<div class="thumb"></div>'}<div class="nm"><b>${esc(p['Nama Produk'])}</b><small>${esc(p['Kode Variasi'])} · ${esc([p['Warna'],p['Motif']].filter(Boolean).join(' / '))}</small></div><label class="sw"><input type="checkbox" ${isOn(p)?'checked':''} aria-label="Masuk Top Picks"><i></i></label></div>`;
+    }).join('')||'<div class="empty">Tidak ada produk yang cocok.</div>';
+    count();
+  }
+  $('#tpQ').addEventListener('input',draw);
+  $('#tpList').addEventListener('change',async e=>{
+    const el=e.target.closest('.tpi');
+    if(!el)return;
+    const p=rows.find(r=>r._row==el.dataset.row);
+    if(!p)return;
+    const on=e.target.checked,old=p['Populer'];
+    p['Populer']=on?'YA':'TIDAK';
+    count();
+    try{
+      await call({action:'save',data:{_row:p._row,'Populer':on?'YA':'TIDAK'}});
+      toast(on?'Masuk Top Picks':'Dikeluarkan dari Top Picks');
+    }catch(err){
+      p['Populer']=old;e.target.checked=!on;count();toast(err.message);
+    }
+  });
+  $('#btnTp').onclick=()=>{$('#tpQ').value='';draw();$('#tp').showModal()};
+  $('#tpClose').onclick=()=>$('#tp').close();
+  $('#tp').addEventListener('close',()=>render());
+})();
+</script>
+<!-- === AKHIR TAMBAHAN ATUR TOP PICKS === -->
+
  
 </body>
 </html>
