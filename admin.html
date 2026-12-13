@@ -871,6 +871,111 @@ decorate();
 </script>
 <!-- === AKHIR TAMBAHAN ATUR TOP PICKS === -->
 
- 
+<!-- === TAMBAHAN HARGA BERTINGKAT & SATUAN (admin) === -->
+<style>
+.tbox{grid-column:1/-1;display:flex;flex-direction:column;gap:8px}
+.tbox .tlab{font-size:12px;font-weight:700;color:var(--muted)}
+.tbox .thint{color:var(--muted);font-size:12px;font-weight:400;line-height:1.5}
+.trows{display:flex;flex-direction:column;gap:8px}
+.trow{display:grid;grid-template-columns:1.4fr .8fr 1fr 40px;gap:8px;align-items:center}
+.trow button{width:40px;padding:0}
+.trow input{width:100%;min-height:38px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:400;color:#202923}
+.tcol{display:grid;grid-template-columns:1.4fr .8fr 1fr 40px;gap:8px;font-size:11px;font-weight:700;color:var(--muted)}
+@media(max-width:560px){.trow,.tcol{grid-template-columns:1fr 1fr}.tcol{display:none}.trow button{grid-column:1/-1}}
+#tpb form{padding:22px}
+</style>
+<script>
+(function(){
+  const g=p=>({'Kode Variasi':p['Kode Variasi']||'','Nama Produk':p['Nama Produk']||''});
+  const parse=s=>String(s||'').split(';').map(x=>x.split('|')).filter(a=>a.length>=3).map(a=>({l:a[0],m:a[1],p:a[2]}));
+  const rowHtml=r=>`<div class="trow"><input data-t="l" value="${esc(r.l)}" placeholder="Nama (mis. Grosir)" aria-label="Nama tingkat"><input data-t="m" inputmode="decimal" value="${esc(r.m)}" placeholder="Mulai dari" aria-label="Mulai dari jumlah"><input data-t="p" inputmode="numeric" value="${esc(r.p)}" placeholder="Harga (70000 / 70k)" aria-label="Harga per satuan"><button class="btn ghost sm" type="button" data-tdel aria-label="Hapus tingkat">×</button></div>`;
+  const boxHtml=val=>`<div class="tbox"><span class="tlab">Harga bertingkat (harga per satuan)</span><div class="tcol"><span>Nama</span><span>Mulai dari</span><span>Harga</span><span></span></div><div class="trows" data-trows></div><div><button class="btn ghost sm" type="button" data-tadd>+ Tambah tingkat</button></div><small class="thint">Contoh: Eceran · 1 · 75000, Grosir · 5 · 70000, Roll · 20 · 60000. Harga yang berlaku mengikuti jumlah yang dibeli (jumlah ≥ "Mulai dari"). Kosongkan semua jika memakai kolom Harga biasa.</small><input type="hidden" name="Harga Bertingkat" value="${esc(val??'')}"></div>`;
+
+  function fill(box){
+    const rows=parse(box.querySelector('input[type=hidden]').value);
+    box.querySelector('[data-trows]').innerHTML=(rows.length?rows:[{l:'',m:'',p:''}]).map(rowHtml).join('');
+  }
+  function sync(box){
+    const out=[];
+    box.querySelectorAll('.trow').forEach(r=>{
+      const l=r.querySelector('[data-t=l]').value.replace(/[|;]/g,' ').replace(/\s+/g,' ').trim();
+      const m=parseFloat(String(r.querySelector('[data-t=m]').value).replace(',','.'));
+      const t=String(r.querySelector('[data-t=p]').value).trim().toLowerCase();
+      const p=/^[\d.,]+\s*k$/.test(t)?Math.round(parseFloat(t.replace(',','.'))*1000):parseInt(t.replace(/\D/g,''),10);
+      if(p>0)out.push((l||'Harga')+'|'+(isFinite(m)&&m>0?m:0)+'|'+p);
+    });
+    box.querySelector('input[type=hidden]').value=out.join(';');
+  }
+  function bind(root){
+    root.addEventListener('input',e=>{const b=e.target.closest('.tbox');if(b)sync(b)});
+    root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.trow'))e.preventDefault()});
+    root.addEventListener('click',e=>{
+      const b=e.target.closest('.tbox');if(!b)return;
+      if(e.target.closest('[data-tadd]')){
+        b.querySelector('[data-trows]').insertAdjacentHTML('beforeend',rowHtml({l:'',m:'',p:''}));
+        return;
+      }
+      if(e.target.closest('[data-tdel]')){
+        e.target.closest('.trow').remove();
+        if(!b.querySelector('.trow'))b.querySelector('[data-trows]').innerHTML=rowHtml({l:'',m:'',p:''});
+        sync(b);
+      }
+    });
+  }
+
+  /* satuan: pilihan umum, tetap bisa mengetik satuan lain */
+  document.body.insertAdjacentHTML('beforeend','<datalist id="dlSatuan"><option value="kg"><option value="meter"><option value="yard"><option value="roll"><option value="pcs"><option value="lusin"><option value="set"></datalist>');
+
+  const fh1=fieldHtml;
+  fieldHtml=function(h,val){
+    if(h==='Satuan Dasar')return `<label>Satuan Dasar<input name="Satuan Dasar" list="dlSatuan" value="${esc(val??'')}" placeholder="kg / meter / yard"></label>`;
+    if(h==='Harga Bertingkat')return boxHtml(val);
+    return fh1(h,val);
+  };
+  const of1=openForm;
+  openForm=function(p){
+    of1(p);
+    const b=$('#fields .tbox');if(b)fill(b);
+  };
+  bind($('#fields'));
+  /* tombol Duplikat mengisi ulang isian: segarkan editor tingkat harga */
+  $('#tb').addEventListener('click',e=>{
+    if(!e.target.closest('[data-act="dup"]'))return;
+    setTimeout(()=>{const b=$('#fields .tbox');if(b)fill(b)},0);
+  });
+
+  /* ===== atur harga bertingkat untuk banyak produk sekaligus ===== */
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="tpb"><form method="dialog" onsubmit="return false"><h2>Harga bertingkat massal</h2><p id="tpbN" style="margin:0 0 12px;color:var(--muted);font-size:13px"></p><div id="tpbBox"></div><div class="dbar"><button class="btn ghost" type="button" id="tpbX">Batal</button><button class="btn" type="button" id="tpbOk">Terapkan</button></div></form></dialog>`);
+  bind($('#tpbBox'));
+  const clr=$('#bulk [data-b="clear"]');
+  if(clr)clr.insertAdjacentHTML('beforebegin','<button class="btn sm" data-tb="1" type="button">Atur harga bertingkat</button>');
+  const sel=()=>[...document.querySelectorAll('#tb .pick:checked')].map(c=>rows.find(r=>r._row==c.closest('tr').dataset.row)).filter(Boolean);
+  $('#bulk').addEventListener('click',e=>{
+    if(!e.target.closest('[data-tb]'))return;
+    const list=sel();
+    if(!list.length)return toast('Pilih produk dulu');
+    const src=list.find(p=>String(p['Harga Bertingkat']||'').trim());
+    $('#tpbBox').innerHTML=boxHtml(src?src['Harga Bertingkat']:'');
+    fill($('#tpbBox .tbox'));
+    $('#tpbN').textContent='Berlaku untuk '+list.length+' produk yang dipilih.'+(src?' Terisi dari "'+src['Nama Produk']+' – '+(src['Warna']||'')+'", ubah bila perlu.':'');
+    $('#tpb').showModal();
+  });
+  $('#tpbX').onclick=()=>$('#tpb').close();
+  $('#tpbOk').onclick=async()=>{
+    const list=sel(),val=$('#tpbBox .tbox input[type=hidden]').value;
+    if(!list.length)return;
+    if(!confirm((val?'Terapkan harga bertingkat ke ':'HAPUS harga bertingkat dari ')+list.length+' produk?'))return;
+    const b=$('#tpbOk');b.disabled=true;
+    try{
+      await call({action:'bulk',data:{'Harga Bertingkat':val},items:list.map(p=>({row:p._row,guard:g(p)}))});
+      $('#tpb').close();toast(list.length+' produk diperbarui');await load();
+    }catch(err){toast(err.message)}
+    b.disabled=false;
+  };
+})();
+</script>
+<!-- === AKHIR TAMBAHAN HARGA BERTINGKAT & SATUAN === -->
+
+  
 </body>
 </html>
