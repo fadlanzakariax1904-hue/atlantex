@@ -877,37 +877,64 @@ decorate();
 .tbox .tlab{font-size:12px;font-weight:700;color:var(--muted)}
 .tbox .thint{color:var(--muted);font-size:12px;font-weight:400;line-height:1.5}
 .trows{display:flex;flex-direction:column;gap:8px}
-.trow{display:grid;grid-template-columns:1.4fr .8fr 1fr 40px;gap:8px;align-items:center}
-.trow button{width:40px;padding:0}
+.trow{display:grid;grid-template-columns:1.3fr 1fr 1.2fr 40px;gap:8px;align-items:end}
+.trow label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
+.trow label u{text-decoration:none;color:var(--ink)}
+.trow button{width:40px;padding:0;min-height:38px}
+.tprev{padding:10px 12px;border-radius:8px;background:#e8f1fc;color:var(--ink);font-size:12px;line-height:1.6}
+.tprev:empty{display:none}
 .trow input{width:100%;min-height:38px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:400;color:#202923}
-.tcol{display:grid;grid-template-columns:1.4fr .8fr 1fr 40px;gap:8px;font-size:11px;font-weight:700;color:var(--muted)}
-@media(max-width:560px){.trow,.tcol{grid-template-columns:1fr 1fr}.tcol{display:none}.trow button{grid-column:1/-1}}
+@media(max-width:560px){.trow{grid-template-columns:1fr 1fr;padding-bottom:10px;border-bottom:1px dashed var(--line)}.trow label:first-child{grid-column:1/-1}.trow button{grid-column:1/-1;width:100%}}
 #tpb form{padding:22px}
 </style>
 <script>
 (function(){
   const g=p=>({'Kode Variasi':p['Kode Variasi']||'','Nama Produk':p['Nama Produk']||''});
   const parse=s=>String(s||'').split(';').map(x=>x.split('|')).filter(a=>a.length>=3).map(a=>({l:a[0],m:a[1],p:a[2]}));
-  const rowHtml=r=>`<div class="trow"><input data-t="l" value="${esc(r.l)}" placeholder="Nama (mis. Grosir)" aria-label="Nama tingkat"><input data-t="m" inputmode="decimal" value="${esc(r.m)}" placeholder="Mulai dari" aria-label="Mulai dari jumlah"><input data-t="p" inputmode="numeric" value="${esc(r.p)}" placeholder="Harga (70000 / 70k)" aria-label="Harga per satuan"><button class="btn ghost sm" type="button" data-tdel aria-label="Hapus tingkat">×</button></div>`;
-  const boxHtml=val=>`<div class="tbox"><span class="tlab">Harga bertingkat (harga per satuan)</span><div class="tcol"><span>Nama</span><span>Mulai dari</span><span>Harga</span><span></span></div><div class="trows" data-trows></div><div><button class="btn ghost sm" type="button" data-tadd>+ Tambah tingkat</button></div><small class="thint">Contoh: Eceran · 1 · 75000, Grosir · 5 · 70000, Roll · 20 · 60000. Harga yang berlaku mengikuti jumlah yang dibeli (jumlah ≥ "Mulai dari"). Kosongkan semua jika memakai kolom Harga biasa.</small><input type="hidden" name="Harga Bertingkat" value="${esc(val??'')}"></div>`;
+  const unitOf=box=>{
+    const f=box.closest('#fields')&&document.querySelector('#fields [name="Satuan Dasar"]');
+    return (f&&f.value.trim())||'satuan';
+  };
+  const rowHtml=r=>`<div class="trow"><label><span>Nama tingkat</span><input data-t="l" value="${esc(r.l)}" placeholder="mis. Eceran" aria-label="Nama tingkat"></label><label><span>Mulai dari (<u data-unit>satuan</u>)</span><input data-t="m" inputmode="decimal" value="${esc(r.m)}" placeholder="mis. 1" aria-label="Mulai dari jumlah"></label><label><span>Harga per <u data-unit>satuan</u> (Rp)</span><input data-t="p" inputmode="numeric" value="${esc(r.p)}" placeholder="mis. 75000" aria-label="Harga per satuan"></label><button class="btn ghost sm" type="button" data-tdel aria-label="Hapus tingkat">×</button></div>`;
+  const boxHtml=val=>`<div class="tbox"><span class="tlab">Harga bertingkat</span><small class="thint">Satu baris = satu tingkat harga. Satuan (kg, meter, yard) diambil dari kolom <b>Satuan Dasar</b> di atas. Harga boleh ditulis 75000 atau 75k.</small><div class="trows" data-trows></div><div><button class="btn ghost sm" type="button" data-tadd>+ Tambah tingkat</button></div><div class="tprev" data-prev></div><input type="hidden" name="Harga Bertingkat" value="${esc(val??'')}"></div>`;
 
-  function fill(box){
-    const rows=parse(box.querySelector('input[type=hidden]').value);
-    box.querySelector('[data-trows]').innerHTML=(rows.length?rows:[{l:'',m:'',p:''}]).map(rowHtml).join('');
-  }
-  function sync(box){
+  function rowsOf(box){
     const out=[];
     box.querySelectorAll('.trow').forEach(r=>{
       const l=r.querySelector('[data-t=l]').value.replace(/[|;]/g,' ').replace(/\s+/g,' ').trim();
       const m=parseFloat(String(r.querySelector('[data-t=m]').value).replace(',','.'));
       const t=String(r.querySelector('[data-t=p]').value).trim().toLowerCase();
       const p=/^[\d.,]+\s*k$/.test(t)?Math.round(parseFloat(t.replace(',','.'))*1000):parseInt(t.replace(/\D/g,''),10);
-      if(p>0)out.push((l||'Harga')+'|'+(isFinite(m)&&m>0?m:0)+'|'+p);
+      if(p>0)out.push({l:l||'Harga',m:isFinite(m)&&m>0?m:0,p:p});
     });
-    box.querySelector('input[type=hidden]').value=out.join(';');
+    return out;
+  }
+  /* pratinjau dalam kalimat, supaya jelas arti isiannya */
+  function preview(box){
+    const u=unitOf(box);
+    box.querySelectorAll('[data-unit]').forEach(s=>{s.textContent=u});
+    const list=rowsOf(box).sort((a,b)=>a.m-b.m),pv=box.querySelector('[data-prev]');
+    if(!list.length){pv.innerHTML='';return}
+    const fmt=n=>String(n).replace('.',',');
+    let html='<b>Pratinjau di website:</b><br>'+list.map(t=>esc(t.l)+': '+(t.m>0?'beli mulai '+fmt(t.m)+' '+esc(u):'semua jumlah')+' → Rp '+t.p.toLocaleString('id-ID')+' / '+esc(u)).join('<br>');
+    const ms=list.map(t=>t.m);
+    if(new Set(ms).size<ms.length)html+='<br><span style="color:var(--bad)">Perhatian: ada dua tingkat dengan "Mulai dari" yang sama. Beri jumlah berbeda di tiap baris.</span>';
+    pv.innerHTML=html;
+  }
+  function fill(box){
+    const rows=parse(box.querySelector('input[type=hidden]').value);
+    box.querySelector('[data-trows]').innerHTML=(rows.length?rows:[{l:'',m:'',p:''}]).map(rowHtml).join('');
+    preview(box);
+  }
+  function sync(box){
+    box.querySelector('input[type=hidden]').value=rowsOf(box).map(t=>t.l+'|'+t.m+'|'+t.p).join(';');
+    preview(box);
   }
   function bind(root){
     root.addEventListener('input',e=>{const b=e.target.closest('.tbox');if(b)sync(b)});
+    if(root.id==='fields')root.addEventListener('input',e=>{
+      if(e.target.name==='Satuan Dasar'){const b=root.querySelector('.tbox');if(b)preview(b)}
+    });
     root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.trow'))e.preventDefault()});
     root.addEventListener('click',e=>{
       const b=e.target.closest('.tbox');if(!b)return;
@@ -991,6 +1018,7 @@ decorate();
 })();
 </script>
 <!-- === AKHIR TAMBAHAN HARGA BERTINGKAT & SATUAN === -->
+
 
 
   
