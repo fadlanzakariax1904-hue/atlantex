@@ -1288,10 +1288,10 @@ html.cursor-ready #pp a,html.cursor-ready #pp button{cursor:pointer}
 
   let ALL=[],cur=null,qty=1,tiers=[],pushed=false,savedY=0,tt;
   const pool=()=>ALL.length?ALL:(typeof allProducts!=='undefined'?allProducts:[]);
-  const find=code=>pool().find(x=>String(x.code)===String(code));
+  const find=code=>pool().find(x=>String(x.code).trim()===String(code).trim());
 
-  /* "Nama|mulai|harga;Nama|mulai|harga" -> daftar tingkat. Tanpa data bertingkat, pakai kolom Harga biasa. */
-  function parseTiers(p){
+  /* "Nama|mulai|harga;Nama|mulai|harga" -> daftar tingkat */
+  function tiersOnly(p){
     const out=[];
     String(p.tiers||'').split(';').forEach(seg=>{
       const a=seg.split('|');
@@ -1300,6 +1300,11 @@ html.cursor-ready #pp a,html.cursor-ready #pp button{cursor:pointer}
       const price=parseInt(String(a[2]).replace(/\D/g,''),10)||0;
       if(price>0)out.push({label:a[0].trim()||'Harga',min:min,price:price});
     });
+    return out.sort((x,y)=>x.min-y.min);
+  }
+  /* Tanpa data bertingkat, pakai kolom Harga biasa. */
+  function parseTiers(p){
+    const out=tiersOnly(p);
     if(!out.length){
       const m=String(p.price||'').replace(/,\d{1,2}(?!\d)/,'').match(/\d[\d.]*/),n=m?+m[0].replace(/\D/g,''):0;
       if(n>=1000)out.push({label:'Harga',min:0,price:n});
@@ -1404,7 +1409,9 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     const m=location.hash.match(/^#\/p\/(.+)$/);
     if(!m)return false;
     const p=find(decodeURIComponent(m[1]));
-    if(p)show(p);
+    if(p){
+      try{show(p)}catch(err){console.error('[Halaman produk]',err);hide()}
+    }
     return true;
   }
 
@@ -1446,10 +1453,16 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
 
   /* kartu katalog dan kartu Top Picks membuka halaman produk, bukan dialog lama */
   function cardProduct(card){
-    if(card.classList.contains('tp-card'))return pool().find(x=>String(x.code)===card.dataset.code&&String(x.name)===card.dataset.name);
-    const c=card.querySelector('.code'),h=card.querySelector('h3');
-    if(!c||!h)return null;
-    return pool().find(x=>String(x.code)===c.textContent.trim()&&String(x.name)===h.textContent.trim());
+    let code,name='';
+    if(card.classList.contains('tp-card')){code=String(card.dataset.code||'').trim();name=String(card.dataset.name||'').trim()}
+    else{
+      const c=card.querySelector('.code'),h=card.querySelector('h3');
+      if(!c)return null;
+      code=c.textContent.trim();name=h?h.textContent.trim():'';
+    }
+    const list=pool().filter(x=>String(x.code).trim()===code);
+    if(list.length<2)return list[0]||null;
+    return list.find(x=>String(x.name).trim()===name)||list[0];
   }
   d.addEventListener('click',e=>{
     if(e.target.closest('.fv,.tp-fv,.tp-wa'))return;
@@ -1472,11 +1485,24 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     if(fromHash())return;
     if(!pp.hidden){hide();scrollTo({top:savedY,behavior:'instant'})}
   });
-  addEventListener('atx-data',()=>{ALL=(allProducts||[]).slice();fromHash()});
+  /* kartu katalog dan Top Picks menampilkan harga terendah dari harga bertingkat */
+  function priceLabel(p){
+    const ts=tiersOnly(p);
+    if(!ts.length)return null;
+    return 'Mulai '+rp(Math.min.apply(null,ts.map(t=>t.price)))+(p.unit?' /'+p.unit:'');
+  }
+  addEventListener('atx-data',()=>{
+    ALL=(allProducts||[]).slice();
+    let changed=false;
+    ALL.forEach(p=>{const s=priceLabel(p);if(s&&p.price!==s){p.price=s;changed=true}});
+    if(changed)dispatchEvent(new Event('atx-data'));
+    else fromHash();
+  });
   fromHash();
 })();
 </script>
 <!-- === AKHIR TAMBAHAN HALAMAN PRODUK === -->
+
 
  
 </body>
