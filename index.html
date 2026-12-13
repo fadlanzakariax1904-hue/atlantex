@@ -1397,13 +1397,16 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     pp.hidden=true;pushed=false;
     d.documentElement.style.overflow='';
   }
+  /* dibuka langsung (tidak lewat router), alamat diperbarui dengan pushState agar tombol kembali tetap bekerja */
   function go(p){
-    savedY=window.scrollY;pushed=true;
-    location.hash='#/p/'+encodeURIComponent(p.code);
+    savedY=window.scrollY;
+    try{show(p)}catch(err){console.error('[Halaman produk]',err);hide();return}
+    history.pushState({pp:1},'','#/p/'+encodeURIComponent(String(p.code).trim()));
+    pushed=true;
   }
   function close(){
     if(pushed){pushed=false;history.back()}
-    else location.hash='#/produk';
+    else{hide();location.hash='#/produk'}
   }
   function fromHash(){
     const m=location.hash.match(/^#\/p\/(.+)$/);
@@ -1469,7 +1472,7 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     const t=e.target.closest('#products .photo,#products .pbody h3,.tp-card');
     if(!t)return;
     const card=t.closest('.product,.tp-card'),p=card&&cardProduct(card);
-    if(!p)return;
+    if(!p){console.warn('[Halaman produk] produk untuk kartu ini tidak ditemukan');return}
     e.stopPropagation();e.preventDefault();go(p);
   },true);
   d.addEventListener('keydown',e=>{
@@ -1481,6 +1484,15 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     e.stopPropagation();e.preventDefault();go(p);
   },true);
 
+  addEventListener('popstate',()=>{
+    if(/^#\/p\//.test(location.hash)){fromHash();return}
+    if(!pp.hidden){
+      hide();
+      const y=savedY;
+      scrollTo({top:y,behavior:'instant'});
+      setTimeout(()=>scrollTo({top:y,behavior:'instant'}),80);
+    }
+  });
   addEventListener('hashchange',()=>{
     if(fromHash())return;
     if(!pp.hidden){hide();scrollTo({top:savedY,behavior:'instant'})}
@@ -1504,6 +1516,5 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
 <!-- === AKHIR TAMBAHAN HALAMAN PRODUK === -->
 
 
- 
 </body>
 </html>
