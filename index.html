@@ -1142,7 +1142,7 @@ body[data-v=home] #toppicks.tp-none{display:none!important}
     const m=String(p.price||'').replace(/,\d{1,2}(?!\d)/,'').match(/\d[\d.]*/),n=m?+m[0].replace(/\D/g,''):0;
     if(n>=1000){
       if(disc>0&&disc<100)return `<s>${rp(n)}</s><b>${rp(n*(100-disc)/100)}</b>`;
-      return `<b>${rp(n)}</b>`;
+      return `<b>${/^mulai/i.test(String(p.price))?'Mulai ':''}${rp(n)}</b>`;
     }
     return `<b>${esc(p.price||'Konfirmasi harga')}</b>`;
   }
