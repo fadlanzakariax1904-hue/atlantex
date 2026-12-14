@@ -1019,6 +1019,88 @@ decorate();
 </script>
 <!-- === AKHIR TAMBAHAN HARGA BERTINGKAT & SATUAN === -->
 
+<!-- === TAMBAHAN ADMIN VOUCHER & SURVEI === -->
+<style>
+#vcA .box{padding:22px}
+#vcA h2{margin:0 0 4px;color:var(--ink)}
+#vcA .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+.vsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.vsum div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.vsum b{display:block;font-size:22px;color:var(--ink)}
+.vsum span{font-size:12px;color:var(--muted)}
+.vbars{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;margin-bottom:16px}
+.vbars h3{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.vbar{display:grid;grid-template-columns:120px 1fr 74px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.vbar i{display:block;height:18px;border-radius:4px;background:var(--ink);min-width:3px}
+.vbar em{font-style:normal;text-align:right;color:var(--muted);white-space:nowrap}
+.vtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.vtool input{flex:1;min-width:150px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+.vtool button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.vtool button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#vcList{max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.vrow{display:grid;grid-template-columns:130px 1fr 120px 110px;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.vrow:last-child{border-bottom:0}
+.vrow b{color:var(--ink);letter-spacing:.03em}
+.vrow small{display:block;color:var(--muted)}
+.vrow a{color:var(--ink);text-decoration:underline}
+.vbadge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800}
+.vbadge.AKTIF{background:#e1f5ea;color:#18794e}.vbadge.DIPAKAI{background:#e4e7f4;color:#3b4570}.vbadge.BATAL{background:#fde4e2;color:#b3261e}.vbadge.EXP{background:#fff1d6;color:#8a5a00}
+.vrow select{min-height:34px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:#fff}
+@media(max-width:700px){.vsum{grid-template-columns:repeat(2,1fr)}.vrow{grid-template-columns:1fr 1fr}.vbar{grid-template-columns:90px 1fr 64px}}
+</style>
+<script>
+(function(){
+  let items=[],flt='ALL';
+  const today=new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+  const stOf=v=>{const s=String(v.status||'').toUpperCase();return s||'AKTIF'};
+  const isExp=v=>stOf(v)==='AKTIF'&&v.sampai&&String(v.sampai)<today;
+  $('#btnReload').insertAdjacentHTML('beforebegin','<button class="btn" id="btnVc" type="button">Voucher &amp; Survei</button>');
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="vcA" class="wide"><div class="box">
+<h2>Voucher &amp; Survei Pelanggan Baru</h2>
+<p class="hint">Data dari kartu Voucher di beranda. Setelah pesanan selesai, ubah status kode menjadi Dipakai supaya tidak bisa dipakai lagi.</p>
+<div class="vsum" id="vcSum"></div>
+<div class="vbars"><h3>Tahu Atlantex dari mana?</h3><div id="vcBars"></div></div>
+<div class="vtool"><input id="vcQ" type="search" placeholder="Cari kode atau username Instagram…"><button type="button" data-f="ALL" class="on">Semua</button><button type="button" data-f="AKTIF">Aktif</button><button type="button" data-f="DIPAKAI">Dipakai</button><button type="button" data-f="BATAL">Batal</button></div>
+<div id="vcList"></div>
+<div class="dbar"><button class="btn ghost" id="vcReload" type="button">Muat ulang</button><button class="btn ghost" id="vcClose" type="button">Tutup</button></div>
+</div></dialog>`);
+
+  function stats(){
+    const n=items.length,c={AKTIF:0,DIPAKAI:0,BATAL:0,EXP:0};
+    items.forEach(v=>{if(isExp(v))c.EXP++;else c[stOf(v)]=(c[stOf(v)]||0)+1});
+    $('#vcSum').innerHTML=`<div><b>${n}</b><span>Total klaim</span></div><div><b>${c.AKTIF}</b><span>Aktif (belum dipakai)</span></div><div><b>${c.DIPAKAI}</b><span>Sudah dipakai${n?' · '+Math.round(c.DIPAKAI/n*100)+'%':''}</span></div><div><b>${c.BATAL+c.EXP}</b><span>Batal / kedaluwarsa</span></div>`;
+    const m={};items.forEach(v=>{const k=String(v.sumber||'Lainnya').trim()||'Lainnya';m[k]=(m[k]||0)+1});
+    const arr=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=arr.length?arr[0][1]:1;
+    $('#vcBars').innerHTML=arr.map(([k,v])=>`<div class="vbar"><span>${esc(k)}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><em>${v} · ${Math.round(v/n*100)}%</em></div>`).join('')||'<div class="empty">Belum ada data survei.</div>';
+  }
+  function draw(){
+    const q=$('#vcQ').value.toLowerCase().trim();
+    const list=items.filter(v=>(flt==='ALL'||stOf(v)===flt)&&(!q||(v.kode+' '+v.ig).toLowerCase().includes(q))).slice().reverse();
+    $('#vcList').innerHTML=list.map(v=>{
+      const s=stOf(v),ex=isExp(v);
+      return `<div class="vrow" data-row="${v._row}"><div><b>${esc(v.kode)}</b><small>${esc(v.dibuat)}</small></div><div><a href="https://instagram.com/${encodeURIComponent(v.ig)}" target="_blank" rel="noopener">@${esc(v.ig)}</a><small>Dari: ${esc(v.sumber)}${v.dipakai?' · Dipakai '+esc(v.dipakai):''}</small></div><div><span class="vbadge ${ex?'EXP':s}">${ex?'KEDALUWARSA':s}</span><small>s/d ${esc(v.sampai)}</small></div><div><select data-set><option value="AKTIF"${s==='AKTIF'?' selected':''}>Aktif</option><option value="DIPAKAI"${s==='DIPAKAI'?' selected':''}>Dipakai</option><option value="BATAL"${s==='BATAL'?' selected':''}>Batal</option></select></div></div>`;
+    }).join('')||'<div class="empty" style="padding:16px">Tidak ada voucher.</div>';
+  }
+  async function load(){
+    $('#vcList').innerHTML='<div class="empty" style="padding:16px">Memuat…</div>';
+    try{const r=await call({action:'voucher_list'});items=r.items||[];stats();draw()}
+    catch(e){$('#vcList').innerHTML='<div class="empty" style="padding:16px">'+esc(e.message)+'</div>'}
+  }
+  $('#btnVc').onclick=()=>{$('#vcQ').value='';flt='ALL';$('#vcA').showModal();load()};
+  $('#vcClose').onclick=()=>$('#vcA').close();
+  $('#vcReload').onclick=load;
+  $('#vcQ').addEventListener('input',draw);
+  $('#vcA .vtool').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;flt=b.dataset.f;document.querySelectorAll('#vcA [data-f]').forEach(x=>x.classList.toggle('on',x===b));draw()});
+  $('#vcList').addEventListener('change',async e=>{
+    const sel=e.target.closest('[data-set]');if(!sel)return;
+    const row=+sel.closest('.vrow').dataset.row,v=items.find(x=>x._row===row);if(!v)return;
+    const old=v.status;v.status=sel.value;
+    try{await call({action:'voucher_set',row:row,status:sel.value});v.dipakai=sel.value==='DIPAKAI'?today:'';toast('Status: '+sel.value);stats();draw()}
+    catch(err){v.status=old;sel.value=stOf(v);toast(err.message)}
+  });
+})();
+</script>
+<!-- === AKHIR TAMBAHAN ADMIN VOUCHER === -->
 
 
   
