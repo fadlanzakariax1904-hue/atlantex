@@ -1373,7 +1373,7 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     let line=[`• ${p.name}${p.color?' — '+p.color:''} (kode ${p.code})`];
     if(qty>0)line.push(`• Jumlah: ${fq(qty)} ${u}`);
     if(t&&qty>0){
-      const up=eff(t.price,dc),total=Math.round(up*qty);
+      const up=eff(t.price,dc),vc=window.ATX_VC?ATX_VC.cut(up,qty,t.label):0,total=Math.round(up*qty)-vc;if(vc)line.push('• Voucher '+ATX_VC.code+': -'+rp(vc));
       g('ppTier').textContent=`${t.label} · ${rp(up)}/${u}`;
       g('ppTot').textContent=rp(total);
       g('ppCt').textContent=rp(total);
