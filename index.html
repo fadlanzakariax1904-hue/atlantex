@@ -1735,6 +1735,227 @@ body[data-v=home] #vcr{display:block!important}
 </script>
 <!-- === AKHIR TAMBAHAN VOUCHER === -->
 
+<!-- === TAMBAHAN MEMBER (beranda + halaman produk) === -->
+<style>
+#mbr{display:none;margin:26px 0 0;padding:0 var(--page-gutter)}
+body[data-v=home] #mbr{display:block!important}
+.mb-head small{display:block;font-size:11px;letter-spacing:.1em;font-weight:800;color:var(--muted);text-transform:uppercase}
+.mb-head h2{margin:4px 0 6px;font-size:22px;line-height:1.2;color:var(--ink)}
+.mb-head p{margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--muted)}
+.mb-tabs{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--cream);margin-bottom:14px;position:relative}
+.mb-tabs button{flex:1;border:0;background:none;border-radius:999px;padding:10px 6px;font-weight:800;font-size:13px;letter-spacing:.04em;color:var(--muted);cursor:pointer;position:relative;z-index:1;transition:color .25s}
+.mb-tabs button.on{color:#fff}
+.mb-tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--ink);transition:transform .35s var(--ease),background .35s}
+.mb-hol{padding:3px;border-radius:24px;background:linear-gradient(120deg,#ffd6e8,#cfe8ff,#d9ffd6,#fff2c4,#e6d4ff,#cfe8ff);background-size:300% 300%;animation:mbHolo 7s linear infinite;box-shadow:0 16px 34px rgba(12,33,66,.22)}
+@keyframes mbHolo{0%{background-position:0 50%}100%{background-position:300% 50%}}
+.mb-card{position:relative;border-radius:21px;padding:20px 20px 16px;min-height:196px;overflow:hidden;color:var(--tx);background:var(--bg);transition:background .45s,color .45s;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}
+.mb-card[data-t="0"]{--bg:linear-gradient(135deg,#eef1f6,#a9b4c4 55%,#d7dde7);--tx:#1d2733;--ac:#5b6b85}
+.mb-card[data-t="1"]{--bg:linear-gradient(135deg,#f7c948,#d98a00 60%,#f2b632);--tx:#3a2400;--ac:#7a4d00}
+.mb-card[data-t="2"]{--bg:linear-gradient(135deg,#4a5d82,#141f38 60%,#2b3c60);--tx:#fff;--ac:#7fe3f0}
+.mb-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.38),transparent 46%);pointer-events:none;transition:opacity .3s}
+.mb-card:after{content:"";position:absolute;inset:0;opacity:.14;background:repeating-linear-gradient(60deg,currentColor 0 1px,transparent 1px 22px);pointer-events:none}
+.mb-brand{font-weight:800;letter-spacing:.22em;font-size:12px;display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+.mb-brand b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:11px;letter-spacing:0}
+.mb-card[data-t="0"] .mb-brand b,.mb-card[data-t="1"] .mb-brand b{color:#fff;background:var(--tx)}
+.mb-card[data-t="2"] .mb-brand b{background:#fff;color:#141f38}
+.mb-lab{margin-top:30px;font-size:13px;letter-spacing:.14em;font-weight:700;opacity:.85;position:relative;z-index:1}
+.mb-big{font-size:40px;line-height:1.05;font-weight:800;position:relative;z-index:1}
+.mb-big small{font-size:16px;font-weight:700;margin-left:4px;opacity:.85}
+.mb-min{margin-top:14px;font-size:12px;font-weight:700;position:relative;z-index:1}
+.mb-vert{position:absolute;right:14px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-weight:800;letter-spacing:.18em;font-size:13px;color:var(--ac);opacity:.95;z-index:1}
+.mb-card.swap .mb-big,.mb-card.swap .mb-min{animation:mbPop .4s var(--ease)}
+@keyframes mbPop{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+.mb-ben{list-style:none;margin:14px 2px 0;padding:0;display:grid;gap:9px}
+.mb-ben li{display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--body)}
+.mb-ben li:before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center;font-weight:800;margin-top:1px}
+.mb-ben b{color:var(--ink)}
+.mb-me{margin-top:16px;border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}
+.mb-me h3{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.mb-row{display:flex;gap:8px}
+.mb-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;text-transform:uppercase}
+.mb-row button,.mb-cta{border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:800;padding:0 18px;cursor:pointer;font-size:14px}
+.mb-err{margin-top:8px;font-size:13px;color:#b3261e}
+.mb-res .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mb-res .t b{font-size:17px;color:var(--ink)}
+.mb-res .t button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:12px;cursor:pointer}
+.mb-bar{height:10px;border-radius:99px;background:#e8ebf3;margin:10px 0 6px;overflow:hidden}
+.mb-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1d4a85,#5aa0ff);transition:width .9s var(--ease)}
+.mb-res p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.mb-cta{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;padding:13px;text-align:center}
+.mbh{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.mbh.ok{color:#18794e;font-weight:700}.mbh.no{color:#b3261e}
+</style>
+<script>
+(function(){
+  'use strict';
+  const d=document,LS='atx_mb',S=(typeof SETTINGS!=='undefined')?SETTINGS:{};
+  const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+  const fq=n=>(Math.round(n*100)/100).toLocaleString('id-ID');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const lsGet=()=>{try{return localStorage.getItem(LS)||''}catch(e){return ''}};
+  const lsSet=v=>{try{v?localStorage.setItem(LS,v):localStorage.removeItem(LS)}catch(e){}};
+  let tiers=[{nama:'Silver',min:50,order:5,potongan:1000,bonus:''},{nama:'Gold',min:200,order:10,potongan:2000,bonus:''},{nama:'Platinum',min:500,order:20,potongan:2500,bonus:'Prioritas stok'}];
+  let hari=180,me=null,sel=1,busy=false,errMsg='';
 
+  function post(b){return fetch(S.sheetApiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json())}
+  function take(r){if(r&&r.tiers&&r.tiers.length)tiers=r.tiers;if(r&&r.hari)hari=r.hari}
+  const bulan=()=>Math.round(hari/30)+' bulan';
+
+  /* ================= BERANDA ================= */
+  let sec,count=0;
+  function countUp(el,to,ms){
+    const t0=performance.now(),id=++count;
+    (function f(t){if(id!==count)return;const k=Math.min(1,(t-t0)/ms),v=to*(1-Math.pow(1-k,3));el.firstChild.nodeValue=Math.round(v).toLocaleString('id-ID');if(k<1)requestAnimationFrame(f)})(t0);
+  }
+  function benefits(t,i){
+    const l=[`Potongan <b>${rp(t.potongan)}</b> per kg/meter di <b>setiap order</b> selama level terjaga.`,
+      `Syarat level: total belanja <b>${fq(t.min)} kg/meter</b> dalam ${bulan()} terakhir. Belanja nyicil tetap dijumlahkan.`,
+      `Potongan berlaku untuk order minimal <b>${fq(t.order)} kg/meter</b>.`];
+    if(t.bonus)l.push(`Bonus: <b>${esc(t.bonus)}</b>.`);
+    l.push(i<tiers.length-1?'Makin banyak belanja, level naik otomatis ke '+esc(tiers[i+1].nama)+'.':'Level tertinggi Atlantex.');
+    return l;
+  }
+  function paintCard(anim){
+    const t=tiers[sel],c=sec.querySelector('.mb-card');
+    c.dataset.t=sel;
+    sec.querySelector('.mb-tabs i').style.transform='translateX('+(sel*100)+'%)';
+    sec.querySelectorAll('.mb-tabs button').forEach((b,i)=>b.classList.toggle('on',i===sel));
+    c.querySelector('.mb-vert').textContent=t.nama.toUpperCase()+' MEMBERSHIP';
+    c.querySelector('.mb-min').textContent='*Min. order '+fq(t.order)+' kg/meter';
+    countUp(c.querySelector('.mb-num'),t.potongan,anim?600:1);
+    sec.querySelector('.mb-ben').innerHTML=benefits(t,sel).map(x=>'<li><span>'+x+'</span></li>').join('');
+    if(anim){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}
+  }
+  function build(){
+    sec.innerHTML=`<div class="mb-head"><small>Member Atlantex</small><h2>Makin Banyak Belanja, Makin Hemat</h2><p>Level naik otomatis dari total belanja ${bulan()} terakhir. Belanja nyicil juga dihitung.</p></div>
+<div class="mb-tabs" role="tablist">${tiers.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'">'+esc(t.nama)+'</button>').join('')}<i style="width:calc((100% - 8px)/${tiers.length})"></i></div>
+<div class="mb-hol"><div class="mb-card" data-t="${sel}"><div class="mb-brand"><b>A</b>ATLANTEX · MEMBER</div><div class="mb-lab">POTONGAN</div><div class="mb-big"><span class="mb-num">0</span><small>/ kg</small></div><div class="mb-min"></div><div class="mb-vert"></div></div></div>
+<ul class="mb-ben"></ul>
+<div class="mb-me" id="mbMe"></div>
+<a class="mb-cta" id="mbJoin" target="_blank" rel="noopener" href="#">Daftar jadi member via WhatsApp</a>`;
+    const wa=S.whatsapp?'https://wa.me/'+S.whatsapp+'?text='+encodeURIComponent('Halo Atlantex, saya ingin daftar Member Atlantex. Nama: '):'#';
+    sec.querySelector('#mbJoin').href=wa;
+    sec.querySelector('.mb-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;paintCard(true)});
+    const c=sec.querySelector('.mb-card');
+    c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')});
+    c.addEventListener('click',()=>{sel=(sel+1)%tiers.length;paintCard(true)});
+    let x0=null;
+    c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+    c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){e.preventDefault();sel=Math.max(0,Math.min(tiers.length-1,sel+(dx<0?1:-1)));paintCard(true)}});
+    paintCard(false);drawMe();
+  }
+  function drawMe(){
+    const box=sec&&sec.querySelector('#mbMe');if(!box)return;
+    if(me&&me.valid){
+      const nx=me.next,base=me.idx>=0?tiers[me.idx].min:0,pct=nx?Math.max(3,Math.min(100,(me.total-base)/(nx.min-base)*100)):100;
+      box.innerHTML=`<div class="mb-res"><div class="t"><b>Halo ${esc(me.nama)}, ${me.level?'Anda '+esc(me.level):'belum ada level'}</b><button type="button" id="mbOut">Keluar</button></div><div class="mb-bar"><i></i></div><p>Total belanja ${bulan()} terakhir: <b>${fq(me.total)} kg/meter</b>. ${nx?'Tambah <b>'+fq(nx.kurang)+' kg/meter</b> lagi untuk naik ke <b>'+esc(nx.nama)+'</b>.':'Anda di level tertinggi.'}</p>${me.level?'<p>Potongan Anda <b>'+rp(me.potongan)+'/kg</b>, otomatis di halaman produk untuk order minimal '+fq(me.order)+' kg/meter.</p>':''}<p style="margin-top:6px;font-size:12px">Kode: ${esc(me.kode)}</p></div>`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=box.querySelector('.mb-bar i');if(i)i.style.width=pct+'%'}));
+      box.querySelector('#mbOut').onclick=()=>{me=null;lsSet('');drawMe();recalc()};
+      if(me.idx>=0&&sel!==me.idx&&!box.dataset.once){box.dataset.once=1;sel=me.idx;paintCard(true)}
+    }else{
+      box.innerHTML=`<h3>Cek level saya</h3><div class="mb-row"><input id="mbIn" placeholder="Kode member, mis. MBR-001A" autocomplete="off" autocapitalize="characters"><button type="button" id="mbGo">Cek</button></div><div class="mb-err" id="mbErr"${errMsg?'':' hidden'}>${esc(errMsg)}</div><p class="mbh">Belum punya kode? Setelah pesanan pertama selesai, admin memberi kode member lewat WhatsApp.</p>`;
+      const go=()=>{const v=box.querySelector('#mbIn').value.trim().toUpperCase();if(v)setMember(v,box.querySelector('#mbErr'),box.querySelector('#mbGo'))};
+      box.querySelector('#mbGo').onclick=go;
+      box.querySelector('#mbIn').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+    }
+  }
+  function setMember(code,errEl,btn){
+    if(busy)return;busy=true;if(btn){btn.disabled=true;btn.textContent='…'}
+    return post({action:'member_check',code:code}).then(r=>{
+      take(r);
+      if(r&&r.success&&r.valid){me=r;lsSet(r.kode);errMsg=''}
+      else{errMsg=(r&&(r.reason||r.error))||'Kode tidak bisa diperiksa.';me=null}
+    }).catch(()=>{errMsg='Koneksi bermasalah, coba lagi.'}).then(()=>{busy=false;if(sec){drawMe()}recalc();paintM()});
+  }
+
+  /* ================= HALAMAN PRODUK ================= */
+  const V=window.ATX_VC||{code:'',cut:()=>0};
+  let chosen=false,lastM={why:'',cut:0,qty:0};
+  const unit=()=>{const e=d.querySelector('#pp .pp-u');return e?e.textContent.trim():'kg'};
+  function mCut(up,qty,label){
+    lastM={why:'',cut:0,qty:qty};
+    if(!me||!me.valid)return 0;
+    if(!me.level){lastM.why='belum';return 0}
+    if(/roll/i.test(label||'')){lastM.why='roll';return 0}
+    if(qty<me.order){lastM.why='min';return 0}
+    lastM.cut=Math.round(Math.min(me.potongan,Math.max(0,up-1))*qty);
+    return lastM.cut;
+  }
+  window.ATX_VC={
+    get code(){return chosen&&me?'(Member '+me.level+') '+me.kode:V.code},
+    cut(up,qty,label){
+      const a=V.cut(up,qty,label),m=mCut(up,qty,label);
+      chosen=m>a;syncInput();paintM(a);
+      return chosen?m:a;
+    }
+  };
+  function syncInput(){
+    const i=d.getElementById('vcIn'),b=d.getElementById('vcGo');
+    if(!i||!b)return;
+    if(me&&me.valid&&!V.code){i.value=me.kode;i.readOnly=true;b.textContent='Lepas'}
+  }
+  function paintM(a){
+    const h=d.getElementById('mbH');if(!h)return;
+    if(!me||!me.valid){if(!h.dataset.keep)h.hidden=true;return}
+    h.hidden=false;const u=unit();
+    let t='',c='mbh';
+    if(lastM.why==='belum'){t='Member '+me.kode+' belum punya level. Belanja '+fq(me.next?me.next.kurang:0)+' '+u+' lagi untuk Silver.'}
+    else if(lastM.why==='roll'){t='Potongan member tidak berlaku untuk harga roll.'}
+    else if(lastM.why==='min'){t='Member '+me.level+': beli minimal '+fq(me.order)+' '+u+(lastM.qty>0?' (kurang '+fq(me.order-lastM.qty)+')':'')+' agar potongan '+rp(me.potongan)+'/'+u+' berlaku.'}
+    else if(chosen){t='Member '+me.level+' terpasang: hemat '+rp(lastM.cut)+' ('+rp(me.potongan)+'/'+u+').';c+=' ok'}
+    else{t='Potongan voucher lebih besar, jadi dipakai. Voucher dan member tidak digabung.';c+=' ok'}
+    h.className=c;h.textContent=t;
+  }
+  function recalc(){const q=d.getElementById('ppQ');if(q)q.dispatchEvent(new Event('input',{bubbles:true}))}
+  function ensureBox(){
+    const pp=d.getElementById('pp');if(!pp)return;
+    const vb=d.getElementById('vcb');if(!vb)return;
+    if(!d.getElementById('mbH')){
+      const h=d.createElement('div');h.id='mbH';h.hidden=true;vb.insertAdjacentElement('afterend',h);
+      const lb=vb.querySelector('label');if(lb)lb.textContent='Kode voucher atau member';
+      const i=vb.querySelector('#vcIn');if(i)i.placeholder='ATLNEW-001A atau MBR-001A';
+      paintM();syncInput();
+    }
+  }
+  function observe(){
+    const pp=d.getElementById('pp');
+    if(!pp){setTimeout(observe,400);return}
+    new MutationObserver(ensureBox).observe(pp,{childList:true,subtree:true});
+    ensureBox();
+    pp.addEventListener('click',e=>{
+      if(!e.target.closest('#vcGo'))return;
+      const i=d.getElementById('vcIn'),v=(i.value||'').trim().toUpperCase();
+      if(me&&me.valid&&!V.code&&v===me.kode){
+        e.stopPropagation();e.preventDefault();
+        me=null;lsSet('');i.readOnly=false;i.value='';d.getElementById('vcGo').textContent='Pakai';recalc();paintM();drawMe();return;
+      }
+      if(/^MBR-/.test(v)&&!V.code){
+        e.stopPropagation();e.preventDefault();
+        const h=d.getElementById('mbH');h.hidden=false;h.className='mbh';h.textContent='Memeriksa kode member…';
+        setMember(v,null,null).then(()=>{if(!me){h.hidden=false;h.className='mbh no';h.textContent='Kode member tidak ditemukan.'}});
+      }
+    },true);
+  }
+
+  /* ================= mulai ================= */
+  function mount(){
+    const anchor=d.getElementById('vcr')||d.getElementById('toppicks')||d.getElementById('katbar')||d.querySelector('.hero');
+    if(!anchor)return;
+    sec=d.createElement('section');sec.id='mbr';
+    anchor.insertAdjacentElement('afterend',sec);
+    build();
+  }
+  mount();observe();
+  const saved=lsGet();
+  post({action:'member_check',code:saved}).then(r=>{
+    take(r);
+    if(r&&r.success&&r.valid){me=r}else if(saved&&r&&r.success)lsSet('');
+    if(sec){build()}recalc();paintM();
+  }).catch(()=>{});
+})();
+</script>
+<!-- === AKHIR TAMBAHAN MEMBER === -->
+
+  
 </body>
 </html>
