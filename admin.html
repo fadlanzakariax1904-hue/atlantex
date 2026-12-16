@@ -1102,6 +1102,191 @@ decorate();
 </script>
 <!-- === AKHIR TAMBAHAN ADMIN VOUCHER === -->
 
+<!-- === TAMBAHAN ADMIN MEMBER === -->
+<style>
+#mbA .box,#mbO .box,#mbN .box,#mbR .box{padding:22px}
+#mbA h2,#mbO h2,#mbN h2,#mbR h2{margin:0 0 4px;color:var(--ink)}
+#mbA .hint,#mbO .hint,#mbN .hint,#mbR .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+#mbO,#mbN,#mbR{width:min(520px,94vw)}
+#mbR{width:min(640px,94vw)}
+.msum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.msum div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+.msum b{display:block;font-size:22px;color:var(--ink)}.msum span{font-size:12px;color:var(--muted)}
+.mtool{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mtool input{flex:1;min-width:160px;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:6px}
+#mbList{max-height:48vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mrow{display:grid;grid-template-columns:1.3fr 1.6fr auto;gap:12px;align-items:center;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
+.mrow:last-child{border-bottom:0}
+.mrow b{color:var(--ink)}.mrow small{display:block;color:var(--muted)}
+.mrow a{color:var(--ink);text-decoration:underline}
+.mbdg{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;margin-right:6px}
+.mbdg.L-1{background:#eef0f3;color:#667}.mbdg.L0{background:#e3e7ee;color:#445166}.mbdg.L1{background:#fdeeb8;color:#7a5200}.mbdg.L2{background:#d9f1f5;color:#115a66}
+.mprog{height:8px;border-radius:99px;background:#e8ebf3;margin:6px 0 4px;overflow:hidden}
+.mprog i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.mact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mact button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;font-weight:700;cursor:pointer;color:var(--ink);font-size:12.5px}
+.mact button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mfld{display:block;margin:0 0 12px}
+.mfld span{display:block;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:5px}
+.mfld input{width:100%;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px}
+.mprev{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:#f7f9fd;font-size:13px;line-height:1.5;margin-bottom:6px}
+.mprev.up{border-color:#18794e;background:#eaf7f0;color:#18794e;font-weight:700}
+.merr{color:#b3261e;font-size:13px;margin:6px 0}
+.mcode{font-size:26px;font-weight:800;letter-spacing:.08em;color:var(--ink);text-align:center;border:2px dashed var(--ink);border-radius:14px;padding:10px;margin:10px 0}
+.mwa{display:block;text-align:center;border-radius:10px;background:#1f9d55;color:#fff;font-weight:800;padding:12px;margin-top:10px}
+.mhis{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.mh{display:grid;grid-template-columns:100px 90px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.mh:last-child{border-bottom:0}.mh.old{color:#9aa3b5}.mh.old b{color:#9aa3b5}
+.mh button{border:1px solid #f0c4c0;background:#fff;color:#b3261e;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:12px}
+@media(max-width:700px){.msum{grid-template-columns:repeat(2,1fr)}.mrow{grid-template-columns:1fr}.mact{justify-content:flex-start}.mh{grid-template-columns:90px 70px 1fr auto}}
+</style>
+<script>
+(function(){
+  let items=[],tiers=[],hari=180,cur=null;
+  const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+  const fmt=n=>(Math.round(n*100)/100).toLocaleString('id-ID');
+  const lvl=t=>{let i=-1;tiers.forEach((x,k)=>{if(t>=x.min)i=k});return i};
+  const lname=i=>i>=0?tiers[i].nama:'Belum level';
+  const siteUrl=()=>location.origin+'/';
+  const waUrl=(wa,msg)=>'https://wa.me/'+String(wa).replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+
+  $('#btnReload').insertAdjacentHTML('beforebegin','<button class="btn" id="btnMb" type="button">Member</button>');
+  document.body.insertAdjacentHTML('beforeend',`
+<dialog id="mbA" class="wide"><div class="box">
+<h2>Member Atlantex</h2>
+<p class="hint">Level dihitung otomatis dari total belanja <b id="mbHari">6 bulan</b> terakhir (bergulir). Anda hanya mencatat setiap pesanan yang selesai. Jangan menghitung total sendiri.</p>
+<div class="msum" id="mbSum"></div>
+<div class="mtool"><input id="mbQ" type="search" placeholder="Cari nama, kode, atau nomor WhatsApp…"><button class="btn" id="mbNew" type="button">+ Member baru</button></div>
+<div id="mbList"></div>
+<div class="dbar"><button class="btn ghost" id="mbReload" type="button">Muat ulang</button><button class="btn ghost" id="mbClose" type="button">Tutup</button></div>
+</div></dialog>
+<dialog id="mbN"><div class="box"><h2>Member baru</h2><p class="hint">Daftarkan pelanggan, lalu kirim kodenya lewat WhatsApp.</p>
+<div id="mbNf"><label class="mfld"><span>Nama pelanggan</span><input id="mbNn" autocomplete="off"></label><label class="mfld"><span>Nomor WhatsApp</span><input id="mbNw" inputmode="tel" placeholder="0812xxxxxxx" autocomplete="off"></label><div class="merr" id="mbNe" hidden></div>
+<div class="dbar"><button class="btn ghost" id="mbNx" type="button">Batal</button><button class="btn" id="mbNs" type="button">Buat kode member</button></div></div>
+<div id="mbNr" hidden></div></div></dialog>
+<dialog id="mbO"><div class="box"><h2>Catat pesanan selesai</h2><p class="hint" id="mbOh"></p>
+<label class="mfld"><span>Jumlah (kg atau meter)</span><input id="mbOq" inputmode="decimal" autocomplete="off" placeholder="contoh: 12,5"></label>
+<label class="mfld"><span>Tanggal pesanan</span><input id="mbOd" type="date"></label>
+<label class="mfld"><span>Catatan (opsional)</span><input id="mbOc" autocomplete="off" placeholder="mis. Bulu rasfur hitam, nota 0123"></label>
+<div class="mprev" id="mbOp"></div><div class="merr" id="mbOe" hidden></div>
+<div class="dbar"><button class="btn ghost" id="mbOx" type="button">Batal</button><button class="btn" id="mbOs" type="button">Simpan pesanan</button></div>
+<div id="mbOr" hidden></div></div></dialog>
+<dialog id="mbR"><div class="box"><h2>Riwayat pesanan</h2><p class="hint" id="mbRh"></p><div class="mhis" id="mbRl"></div><div class="dbar"><button class="btn ghost" id="mbRx" type="button">Tutup</button></div></div></dialog>`);
+
+  /* ---------- daftar ---------- */
+  function sum(){
+    const c=tiers.map(()=>0);let none=0;
+    items.forEach(m=>{if(m.idx>=0)c[m.idx]++;else none++});
+    $('#mbSum').innerHTML=`<div><b>${items.length}</b><span>Total member</span></div>`+tiers.map((t,i)=>`<div><b>${c[i]}</b><span>${esc(t.nama)}</span></div>`).join('');
+  }
+  function draw(){
+    const q=$('#mbQ').value.toLowerCase().trim();
+    const list=items.filter(m=>!q||(m.nama+' '+m.kode+' '+m.wa).toLowerCase().includes(q)).sort((a,b)=>b.total-a.total);
+    $('#mbList').innerHTML=list.map(m=>{
+      const nx=m.next,base=m.idx>=0?tiers[m.idx].min:0;
+      const pct=nx?Math.max(0,Math.min(100,(m.total-base)/(nx.min-base)*100)):100;
+      return `<div class="mrow" data-code="${esc(m.kode)}"><div><b>${esc(m.nama)}</b><small>${esc(m.kode)} · <a href="https://wa.me/${esc(String(m.wa).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(m.wa)}</a></small></div>
+<div><span class="mbdg L${m.idx}">${esc(m.level||'Belum level')}</span><span>${fmt(m.total)} kg/meter</span><div class="mprog"><i style="width:${pct}%"></i></div><small>${nx?'Kurang '+fmt(nx.kurang)+' untuk '+esc(nx.nama):'Level tertinggi'}${m.last?' · terakhir beli '+esc(m.last):''}</small></div>
+<div class="mact"><button class="pri" data-a="order" type="button">+ Catat order</button><button data-a="his" type="button">Riwayat</button><button data-a="wa" type="button">Kirim kode</button></div></div>`;
+    }).join('')||'<div class="empty" style="padding:16px">Belum ada member. Klik “+ Member baru”.</div>';
+  }
+  async function load(){
+    $('#mbList').innerHTML='<div class="empty" style="padding:16px">Memuat…</div>';
+    try{const r=await call({action:'member_list'});items=r.items||[];tiers=r.tiers||[];hari=r.hari||180;$('#mbHari').textContent=Math.round(hari/30)+' bulan';sum();draw()}
+    catch(e){$('#mbList').innerHTML='<div class="empty" style="padding:16px">'+esc(e.message)+'</div>'}
+  }
+  $('#btnMb').onclick=()=>{$('#mbQ').value='';$('#mbA').showModal();load()};
+  $('#mbClose').onclick=()=>$('#mbA').close();
+  $('#mbReload').onclick=load;
+  $('#mbQ').addEventListener('input',draw);
+  const find=c=>items.find(m=>m.kode===c);
+  $('#mbList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;
+    const m=find(b.closest('.mrow').dataset.code);if(!m)return;
+    if(b.dataset.a==='order')openOrder(m);
+    if(b.dataset.a==='his')openHis(m);
+    if(b.dataset.a==='wa')window.open(waUrl(m.wa,welcome(m)),'_blank','noopener');
+  });
+  const welcome=m=>`Halo ${m.nama}, ini kode Member Atlantex Anda: ${m.kode}\nMasukkan kode itu di kolom voucher/member pada halaman produk (${siteUrl()}), potongan harga otomatis berlaku sesuai level Anda. Terima kasih sudah berbelanja di Atlantex!`;
+
+  /* ---------- member baru ---------- */
+  $('#mbNew').onclick=()=>{$('#mbNn').value='';$('#mbNw').value='';$('#mbNe').hidden=true;$('#mbNf').hidden=false;$('#mbNr').hidden=true;$('#mbN').showModal();$('#mbNn').focus()};
+  $('#mbNx').onclick=()=>$('#mbN').close();
+  $('#mbNs').onclick=async()=>{
+    const b=$('#mbNs'),er=$('#mbNe');er.hidden=true;b.disabled=true;
+    try{
+      const r=await call({action:'member_add',nama:$('#mbNn').value,wa:$('#mbNw').value});
+      const m=r.item;
+      $('#mbNf').hidden=true;$('#mbNr').hidden=false;
+      $('#mbNr').innerHTML=`<p class="hint">${r.existing?'Nomor ini sudah terdaftar atas nama <b>'+esc(m.nama)+'</b>. Ini kodenya:':'Member berhasil dibuat. Kode untuk <b>'+esc(m.nama)+'</b>:'}</p><div class="mcode">${esc(m.kode)}</div><a class="mwa" target="_blank" rel="noopener" href="${esc(waUrl(m.wa,welcome(m)))}">Kirim kode via WhatsApp</a><div class="dbar"><button class="btn ghost" id="mbNc" type="button">Selesai</button></div>`;
+      $('#mbNc').onclick=()=>$('#mbN').close();
+      load();
+    }catch(e){er.textContent=e.message;er.hidden=false}
+    b.disabled=false;
+  };
+
+  /* ---------- catat order ---------- */
+  const pq=v=>{const n=parseFloat(String(v).replace(/\./g,'').replace(',','.'));return isFinite(n)?n:0};
+  function pq2(v){v=String(v).trim();if(/^\d+\.\d{1,2}$/.test(v))return parseFloat(v);return pq(v)}
+  function preview(){
+    const q=pq2($('#mbOq').value),p=$('#mbOp');
+    if(!cur)return;
+    if(!(q>0)){p.className='mprev';p.textContent='Total sekarang: '+fmt(cur.total)+' kg/meter ('+lname(cur.idx)+'). Isi jumlah untuk melihat levelnya.';return}
+    const t=cur.total+q,ni=lvl(t),up=ni>cur.idx;
+    p.className='mprev'+(up?' up':'');
+    p.textContent='Total setelah ini: '+fmt(t)+' kg/meter → '+lname(ni)+(up?' (NAIK LEVEL!)':'')+(ni<tiers.length-1?'. Kurang '+fmt(tiers[ni+1].min-t)+' lagi untuk '+tiers[ni+1].nama+'.':'.');
+  }
+  function openOrder(m){
+    cur=m;$('#mbOh').innerHTML='<b>'+esc(m.nama)+'</b> · '+esc(m.kode)+'. Catat setiap pesanan yang <b>sudah selesai</b>. Nyicil dicatat terpisah, nanti dijumlahkan otomatis.';
+    $('#mbOq').value='';$('#mbOd').value=today();$('#mbOc').value='';$('#mbOe').hidden=true;$('#mbOp').hidden=false;$('#mbOr').hidden=true;$('#mbOs').disabled=false;$('#mbOs').hidden=false;$('#mbOx').textContent='Batal';
+    preview();$('#mbO').showModal();$('#mbOq').focus();
+  }
+  $('#mbOq').addEventListener('input',preview);
+  $('#mbOx').onclick=()=>$('#mbO').close();
+  async function saveOrder(force){
+    const q=pq2($('#mbOq').value),er=$('#mbOe');er.hidden=true;
+    if(!(q>0)){er.textContent='Isi jumlah dengan angka lebih dari 0.';er.hidden=false;return}
+    if(q>=500&&!confirm('Jumlah '+fmt(q)+' kg/meter cukup besar. Sudah benar?'))return;
+    const b=$('#mbOs');b.disabled=true;
+    try{
+      const r=await call({action:'member_order',code:cur.kode,qty:q,tanggal:$('#mbOd').value,catatan:$('#mbOc').value,force:!!force});
+      toast('Tersimpan. Total '+fmt(r.after.total)+' · '+(r.after.level||'Belum level'));
+      const a=r.after;
+      $('#mbOs').hidden=true;$('#mbOp').hidden=true;$('#mbOx').textContent='Selesai';
+      const msg=r.naik?`Selamat ${a.nama}! Level Member Atlantex Anda naik menjadi ${a.level}. Mulai pesanan berikutnya, potongan Rp ${fmt(a.potongan)} per kg/meter berlaku (minimal beli ${fmt(a.order)}). Kode: ${a.kode}`:`Terima kasih ${a.nama}. Total belanja Anda ${fmt(a.total)} kg/meter (${a.level||'belum level'})${a.next?'. Tambah '+fmt(a.next.kurang)+' lagi untuk naik ke '+a.next.nama:''}. Kode: ${a.kode}`;
+      $('#mbOr').hidden=false;
+      $('#mbOr').innerHTML=`<div class="mprev ${r.naik?'up':''}">${r.naik?'🎉 Naik level ke <b>'+esc(a.level)+'</b>! ':''}Total sekarang <b>${fmt(a.total)}</b> kg/meter · ${esc(a.level||'Belum level')}</div><a class="mwa" target="_blank" rel="noopener" href="${esc(waUrl(a.wa,msg))}">Kabari pelanggan via WhatsApp</a>`;
+      load();
+    }catch(e){
+      b.disabled=false;
+      if(/^DUPLIKAT/.test(e.message)){if(confirm(e.message+'\n\nTetap simpan sebagai pesanan baru?'))saveOrder(true);return}
+      er.textContent=e.message;er.hidden=false;
+    }
+  }
+  $('#mbOs').onclick=()=>saveOrder(false);
+
+  /* ---------- riwayat ---------- */
+  async function openHis(m){
+    cur=m;$('#mbRh').innerHTML='<b>'+esc(m.nama)+'</b> · '+esc(m.kode)+'. Baris abu-abu sudah lewat '+Math.round(hari/30)+' bulan dan tidak dihitung ke level. Salah catat? Hapus barisnya, total otomatis menyesuaikan.';
+    $('#mbRl').innerHTML='<div class="empty" style="padding:16px">Memuat…</div>';$('#mbR').showModal();
+    try{
+      const r=await call({action:'member_orders',code:m.kode});
+      $('#mbRl').innerHTML=r.items.map(x=>`<div class="mh ${x.dihitung?'':'old'}" data-row="${x._row}"><span>${esc(x.tanggal)}</span><b>${fmt(x.qty)}</b><span>${esc(x.catatan)||'<small>–</small>'}${x.dihitung?'':' <small>(tidak dihitung)</small>'}</span><button type="button" data-del>Hapus</button></div>`).join('')||'<div class="empty" style="padding:16px">Belum ada pesanan tercatat.</div>';
+    }catch(e){$('#mbRl').innerHTML='<div class="empty" style="padding:16px">'+esc(e.message)+'</div>'}
+  }
+  $('#mbRx').onclick=()=>$('#mbR').close();
+  $('#mbRl').addEventListener('click',async e=>{
+    const b=e.target.closest('[data-del]');if(!b)return;
+    const row=b.closest('.mh');
+    if(!confirm('Hapus pesanan '+row.children[0].textContent+' sebanyak '+row.children[1].textContent+'?'))return;
+    try{await call({action:'member_order_delete',row:+row.dataset.row,code:cur.kode});toast('Pesanan dihapus');await openHisRefresh();load()}
+    catch(err){toast(err.message)}
+  });
+  async function openHisRefresh(){const m=find(cur.kode)||cur;const r=await call({action:'member_orders',code:m.kode});
+    $('#mbRl').innerHTML=r.items.map(x=>`<div class="mh ${x.dihitung?'':'old'}" data-row="${x._row}"><span>${esc(x.tanggal)}</span><b>${fmt(x.qty)}</b><span>${esc(x.catatan)||'<small>–</small>'}${x.dihitung?'':' <small>(tidak dihitung)</small>'}</span><button type="button" data-del>Hapus</button></div>`).join('')||'<div class="empty" style="padding:16px">Belum ada pesanan tercatat.</div>'}
+})();
+</script>
+<!-- === AKHIR TAMBAHAN ADMIN MEMBER === -->
 
   
 </body>
