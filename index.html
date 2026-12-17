@@ -1810,10 +1810,10 @@ body[data-v=home] #mbr{display:block!important}
   function benefits(t,i){
     const l=[`Potongan <b>${rp(t.potongan)}</b> per kg/meter di <b>setiap order</b> sepanjang bulan.`,
       `Cara dapat: total belanja <b>${fq(t.min)} kg/meter dalam 1 bulan</b>. Belanja nyicil tetap dijumlahkan.`,
-      `Capai targetnya bulan ini, potongan berlaku <b>penuh bulan depan</b>.`,
+      `Begitu target tercapai, potongan <b>langsung aktif</b> dan berlaku sampai <b>akhir bulan depan</b>.`,
       `Potongan berlaku untuk order minimal <b>${fq(t.order)} kg/meter</b>.`];
     if(t.bonus)l.push(`Bonus: <b>${esc(t.bonus)}</b>.`);
-    l.push(i<tiers.length-1?'Capai target bulan berikutnya lagi agar potongan terus berlanjut, atau naik ke '+esc(tiers[i+1].nama)+'.':'Level tertinggi Atlantex.');
+    l.push(i<tiers.length-1?'Capai target lagi di bulan berikutnya agar potongan terus berlanjut, atau naik ke '+esc(tiers[i+1].nama)+'.':'Level tertinggi Atlantex.');
     return l;
   }
   function paintCard(anim){
@@ -1828,7 +1828,7 @@ body[data-v=home] #mbr{display:block!important}
     if(anim){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}
   }
   function build(){
-    sec.innerHTML=`<div class="mb-head"><small>Member Atlantex</small><h2>Makin Banyak Belanja, Makin Hemat</h2><p>Capai target belanja dalam 1 bulan, bulan berikutnya Anda dapat potongan member. Belanja nyicil juga dihitung.</p></div>
+    sec.innerHTML=`<div class="mb-head"><small>Member Atlantex</small><h2>Makin Banyak Belanja, Makin Hemat</h2><p>Capai target belanja dalam 1 bulan, potongan member langsung aktif sampai akhir bulan depan. Belanja nyicil juga dihitung.</p></div>
 <div class="mb-tabs" role="tablist">${tiers.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'">'+esc(t.nama)+'</button>').join('')}<i style="width:calc((100% - 8px)/${tiers.length})"></i></div>
 <div class="mb-hol"><div class="mb-card" data-t="${sel}"><div class="mb-brand"><b>A</b>ATLANTEX · MEMBER</div><div class="mb-lab">POTONGAN</div><div class="mb-big"><span class="mb-num">0</span><small>/ kg</small></div><div class="mb-min"></div><div class="mb-vert"></div></div></div>
 <ul class="mb-ben"></ul>
@@ -1850,7 +1850,7 @@ body[data-v=home] #mbr{display:block!important}
     if(me&&me.valid){
       const nx=me.next,base=me.calonIdx>=0?tiers[me.calonIdx].min:0,pct=nx?Math.max(3,Math.min(100,(me.total-base)/(nx.min-base)*100)):100;
       const ct=me.calonIdx>=0?tiers[me.calonIdx]:null;
-      box.innerHTML=`<div class="mb-res"><div class="t"><b>Halo ${esc(me.nama)}${me.level?', potongan aktif: '+esc(me.level):''}</b><button type="button" id="mbOut">Keluar</button></div><div class="mb-bar"><i></i></div><p>Belanja bulan ini: <b>${fq(me.total)} kg/meter</b>. ${nx?'Tambah <b>'+fq(nx.kurang)+' kg/meter</b> lagi sebelum '+tgl(me.sampai)+' untuk target <b>'+esc(nx.nama)+'</b>.':'Target tertinggi sudah tercapai bulan ini.'}</p>${ct?'<p>Target <b>'+esc(ct.nama)+'</b> tercapai: bulan depan Anda dapat potongan <b>'+rp(ct.potongan)+'/kg</b>.</p>':''}${me.level?'<p>Potongan Anda bulan ini <b>'+rp(me.potongan)+'/kg</b> (dari capaian bulan lalu '+fq(me.prev)+' kg/meter), otomatis di halaman produk untuk order minimal '+fq(me.order)+' kg/meter.</p>':'<p>Belum ada potongan member bulan ini.</p>'}<p style="margin-top:6px;font-size:12px">Kode: ${esc(me.kode)}</p></div>`;
+      box.innerHTML=`<div class="mb-res"><div class="t"><b>Halo ${esc(me.nama)}${me.level?', potongan aktif: '+esc(me.level):''}</b><button type="button" id="mbOut">Keluar</button></div><div class="mb-bar"><i></i></div><p>Belanja bulan ini: <b>${fq(me.total)} kg/meter</b>. ${nx?'Tambah <b>'+fq(nx.kurang)+' kg/meter</b> lagi sebelum '+tgl(me.sampai)+' untuk member <b>'+esc(nx.nama)+'</b>, potongannya langsung aktif.':'Target tertinggi sudah tercapai.'}</p>${me.level?'<p>Potongan aktif: <b>'+esc(me.level)+' '+rp(me.potongan)+'/kg</b> untuk order minimal '+fq(me.order)+' kg/meter, berlaku sampai <b>'+tgl(me.berlaku)+'</b>. Otomatis di halaman produk.</p>':'<p>Belum ada potongan member. Capai target Silver agar langsung aktif.</p>'}<p style="margin-top:6px;font-size:12px">Kode: ${esc(me.kode)}</p></div>`;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=box.querySelector('.mb-bar i');if(i)i.style.width=pct+'%'}));
       box.querySelector('#mbOut').onclick=()=>{me=null;lsSet('');drawMe();recalc()};
       const pick=me.idx>=0?me.idx:me.calonIdx;if(pick>=0&&sel!==pick&&!box.dataset.once){box.dataset.once=1;sel=pick;paintCard(true)}
@@ -1901,7 +1901,7 @@ body[data-v=home] #mbr{display:block!important}
     if(!me||!me.valid){if(!h.dataset.keep)h.hidden=true;return}
     h.hidden=false;const u=unit();
     let t='',c='mbh';
-    if(lastM.why==='belum'){t=me.calon?'Target '+me.calon+' sudah tercapai bulan ini, potongan member berlaku mulai bulan depan.':'Belum ada potongan member bulan ini. Belanja '+fq(me.next?me.next.kurang:0)+' '+u+' lagi bulan ini agar bulan depan dapat potongan '+(me.next?me.next.nama:'')+'.'}
+    if(lastM.why==='belum'){t='Belum ada potongan member. Belanja '+fq(me.next?me.next.kurang:0)+' '+u+' lagi bulan ini untuk mengaktifkan member '+(me.next?me.next.nama:'')+' langsung.'}
     else if(lastM.why==='roll'){t='Potongan member tidak berlaku untuk harga roll.'}
     else if(lastM.why==='min'){t='Member '+me.level+': beli minimal '+fq(me.order)+' '+u+(lastM.qty>0?' (kurang '+fq(me.order-lastM.qty)+')':'')+' agar potongan '+rp(me.potongan)+'/'+u+' berlaku.'}
     else if(chosen){t='Member '+me.level+' terpasang: hemat '+rp(lastM.cut)+' ('+rp(me.potongan)+'/'+u+').';c+=' ok'}
