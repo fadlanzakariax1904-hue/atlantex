@@ -1138,6 +1138,19 @@ decorate();
 .mh{display:grid;grid-template-columns:100px 90px 1fr auto;gap:8px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .mh:last-child{border-bottom:0}.mh.old{color:#9aa3b5}.mh.old b{color:#9aa3b5}
 .mh button{border:1px solid #f0c4c0;background:#fff;color:#b3261e;border-radius:8px;padding:5px 10px;font-weight:700;cursor:pointer;font-size:12px}
+#mbP{width:min(700px,94vw)}#mbP .box{padding:22px}#mbP h2{margin:0 0 4px;color:var(--ink)}#mbP .hint{margin:0 0 12px;color:var(--muted);font-size:13px}
+.rtpl{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:13px;line-height:1.5;margin:6px 0}
+.rtool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.rtool button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.rtool button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rtool label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+#mbPL{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.rrow{display:grid;grid-template-columns:1fr auto;gap:12px;padding:12px;border-bottom:1px solid var(--line);font-size:13px}
+.rrow:last-child{border-bottom:0}.rrow.sent{background:#f4f8f5}
+.rrow b{color:var(--ink)}.rrow small{display:block;color:var(--muted);margin-top:2px}
+.rrow pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;font-size:12.5px;line-height:1.5;color:#334;background:#f7f9fd;border-radius:8px;padding:8px 10px}
+.rrow .go{align-self:start;display:inline-block;border-radius:10px;background:#1f9d55;color:#fff;font-weight:800;padding:9px 14px;white-space:nowrap}
+.rrow.sent .go{background:#fff;color:var(--ink);border:1px solid var(--line)}
 @media(max-width:700px){.msum{grid-template-columns:repeat(2,1fr)}.mrow{grid-template-columns:1fr}.mact{justify-content:flex-start}.mh{grid-template-columns:90px 70px 1fr auto}}
 </style>
 <script>
@@ -1156,7 +1169,7 @@ decorate();
 <h2>Member Atlantex</h2>
 <p class="hint">Target dihitung per <b>bulan kalender</b>: level yang dicapai bulan ini menjadi potongan member <b>bulan depan</b>. Anda hanya mencatat setiap pesanan yang selesai, jangan menghitung total sendiri.</p>
 <div class="msum" id="mbSum"></div>
-<div class="mtool"><input id="mbQ" type="search" placeholder="Cari nama, kode, atau nomor WhatsApp…"><button class="btn" id="mbNew" type="button">+ Member baru</button></div>
+<div class="mtool"><input id="mbQ" type="search" placeholder="Cari nama, kode, atau nomor WhatsApp…"><button class="btn" id="mbNew" type="button">+ Member baru</button><button class="btn" id="mbRem" type="button">Pengingat WhatsApp</button></div>
 <div id="mbList"></div>
 <div class="dbar"><button class="btn ghost" id="mbReload" type="button">Muat ulang</button><button class="btn ghost" id="mbClose" type="button">Tutup</button></div>
 </div></dialog>
@@ -1171,6 +1184,15 @@ decorate();
 <div class="mprev" id="mbOp"></div><div class="merr" id="mbOe" hidden></div>
 <div class="dbar"><button class="btn ghost" id="mbOx" type="button">Batal</button><button class="btn" id="mbOs" type="button">Simpan pesanan</button></div>
 <div id="mbOr" hidden></div></div></dialog>
+<dialog id="mbP"><div class="box"><h2>Pengingat WhatsApp</h2>
+<p class="hint">Pesan sudah terisi otomatis dari data tiap member (belanja bulan ini, sisa target, potongan). Klik <b>Kirim WA</b>, WhatsApp terbuka dengan pesan siap kirim. Satu klik membuka satu chat.</p>
+<details><summary style="cursor:pointer;font-weight:700;color:var(--ink)">Ubah teks pengingat</summary>
+<textarea class="rtpl" id="mbPT"></textarea>
+<small style="color:var(--muted)">Kata dalam kurung kurawal diganti otomatis: {nama} {total} {kurang} {target} {potongan} {sampai} {kode}</small>
+<div class="dbar"><button class="btn ghost" id="mbPD" type="button">Kembalikan teks awal</button></div></details>
+<div class="rtool"><button type="button" data-p="todo" class="on">Belum dikirim</button><button type="button" data-p="sent">Sudah dikirim</button><button type="button" data-p="all">Semua</button><label><input type="checkbox" id="mbP0"> Termasuk yang belum belanja bulan ini</label></div>
+<div id="mbPL"></div>
+<div class="dbar"><button class="btn ghost" id="mbPX" type="button">Tutup</button></div></div></dialog>
 <dialog id="mbR"><div class="box"><h2>Riwayat pesanan</h2><p class="hint" id="mbRh"></p><div class="mhis" id="mbRl"></div><div class="dbar"><button class="btn ghost" id="mbRx" type="button">Tutup</button></div></div></dialog>`);
 
   /* ---------- daftar ---------- */
@@ -1295,6 +1317,39 @@ decorate();
   });
   async function openHisRefresh(){const m=find(cur.kode)||cur;const r=await call({action:'member_orders',code:m.kode});
     $('#mbRl').innerHTML=r.items.map(x=>`<div class="mh ${x.dihitung?'':'old'}" data-row="${x._row}"><span>${esc(x.tanggal)}</span><b>${fmt(x.qty)}</b><span>${esc(x.catatan)||'<small>–</small>'}${x.dihitung?'':' <small>(tidak berpengaruh)</small>'}</span><button type="button" data-del>Hapus</button></div>`).join('')||'<div class="empty" style="padding:16px">Belum ada pesanan tercatat.</div>'}
+
+  /* ---------- pengingat WhatsApp ---------- */
+  const TPL0='Hai ka {nama} 👋\nKamu telah berbelanja {total} kg/meter bulan ini. Selesaikan {kurang} kg/meter lagi sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏';
+  const tplGet=()=>{try{return localStorage.getItem('atx_mb_tpl')||TPL0}catch(e){return TPL0}};
+  const tplSet=v=>{try{v&&v!==TPL0?localStorage.setItem('atx_mb_tpl',v):localStorage.removeItem('atx_mb_tpl')}catch(e){}};
+  const sentKey=()=>'atx_mb_rem_'+bulan;
+  const sentGet=()=>{try{return JSON.parse(localStorage.getItem(sentKey())||'[]')}catch(e){return []}};
+  const sentAdd=c=>{try{const s=sentGet();if(s.indexOf(c)<0)s.push(c);localStorage.setItem(sentKey(),JSON.stringify(s))}catch(e){}};
+  const tglId=s=>{const m=String(s||'').split('-');const n=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return m.length===3?(+m[2])+' '+n[+m[1]-1]:''};
+  let pf='todo';
+  const fill=(s,o)=>Object.keys(o).reduce((a,k)=>a.split('{'+k+'}').join(o[k]),s);
+  function remMsg(m){
+    const tg=m.next?tiers.find(x=>x.nama===m.next.nama):null;
+    const base={nama:m.nama,total:fmt(m.total),kurang:m.next?fmt(m.next.kurang):'0',target:m.next?m.next.nama:(m.calon||''),potongan:tg?fmt(tg.potongan):'',sampai:tglId(m.sampai),kode:m.kode};
+    if(!m.next){const ct=m.calonIdx>=0?tiers[m.calonIdx]:null;return `Hai ka ${m.nama} 👋\nKeren! Belanja Anda bulan ini ${fmt(m.total)} kg/meter dan target tertinggi (${m.calon}) sudah tercapai. Bulan depan Anda dapat potongan Rp ${fmt(ct?ct.potongan:0)} per kg/meter untuk barang apa pun.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`}
+    if(!(m.total>0))return fill(`Hai ka {nama} 👋\nBulan ini kamu belum berbelanja. Belanja {kurang} kg/meter sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`,base);
+    return fill(tplGet(),base);
+  }
+  function drawRem(){
+    const sent=sentGet(),zero=$('#mbP0').checked;
+    const list=items.filter(m=>(zero||m.total>0)&&m.wa).filter(m=>pf==='all'||(pf==='sent')===(sent.indexOf(m.kode)>=0)).sort((a,b)=>(a.next?a.next.kurang:1e9)-(b.next?b.next.kurang:1e9));
+    $('#mbPL').innerHTML=list.map(m=>{
+      const s=sent.indexOf(m.kode)>=0,msg=remMsg(m);
+      return `<div class="rrow ${s?'sent':''}" data-code="${esc(m.kode)}"><div><b>${esc(m.nama)}</b> <small style="display:inline">· ${fmt(m.total)} kg/meter bulan ini${m.next?' · kurang '+fmt(m.next.kurang)+' untuk '+esc(m.next.nama):' · target tertinggi tercapai'}</small><pre>${esc(msg)}</pre></div><a class="go" target="_blank" rel="noopener" data-send href="${esc(waUrl(m.wa,msg))}">${s?'✓ Terkirim · kirim lagi':'Kirim WA'}</a></div>`;
+    }).join('')||'<div class="empty" style="padding:16px">Tidak ada member untuk filter ini.</div>';
+  }
+  $('#mbRem').onclick=()=>{$('#mbPT').value=tplGet();pf='todo';document.querySelectorAll('#mbP [data-p]').forEach(x=>x.classList.toggle('on',x.dataset.p==='todo'));drawRem();$('#mbP').showModal()};
+  $('#mbPX').onclick=()=>$('#mbP').close();
+  $('#mbPT').addEventListener('input',()=>{tplSet($('#mbPT').value);drawRem()});
+  $('#mbPD').onclick=()=>{tplSet('');$('#mbPT').value=TPL0;drawRem()};
+  $('#mbP0').addEventListener('change',drawRem);
+  $('#mbP .rtool').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;pf=b.dataset.p;document.querySelectorAll('#mbP [data-p]').forEach(x=>x.classList.toggle('on',x===b));drawRem()});
+  $('#mbPL').addEventListener('click',e=>{const a=e.target.closest('[data-send]');if(!a)return;const c=a.closest('.rrow').dataset.code;sentAdd(c);setTimeout(drawRem,400)});
 })();
 </script>
 <!-- === AKHIR TAMBAHAN ADMIN MEMBER === -->
