@@ -976,23 +976,67 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
 </script>
 
 <script>
+/* Hero slider: seluruh kartu hero ikut bergeser mengikuti jari sampai keluar layar, lalu kartu berikutnya masuk dari sisi lain */
 (function(){
   const box=document.getElementById('hbn');if(!box)return;
-  let n=0,i=0,timer,sx=null,track,dots;
-  function go(k){i=(k+n)%n;track.style.transform='translateX(-'+i*100+'%)';[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}
-  function auto(){clearInterval(timer);if(n>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>go(i+1),4500)}
-  window.setBanners=function(list){
-    list=(list&&list.length)?list:['./hero-atlantex.png'];n=list.length;i=0;
-    box.innerHTML='<div class="hbt">'+list.map((u,k)=>'<img src="'+String(u).replace(/"/g,'&quot;')+'" alt="Banner Atlantex" decoding="async" loading="'+(k?'lazy':'eager')+'" draggable="false">').join('')+'</div>'+(n>1?'<div class="hbd">'+list.map(()=>'<i></i>').join('')+'</div>':'');
-    track=box.firstChild;dots=box.querySelector('.hbd')||document.createElement('div');
-    if(n>1){go(0);auto()}
+  const hero=box.closest('.hero')||document.querySelector('.hero');if(!hero)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const OUT='cubic-bezier(.4,0,1,1)',IN='cubic-bezier(.22,.8,.2,1)';
+  let list=[],n=0,i=0,timer=0,busy=false,img=null,dots=null,drag=null,moved=false;
+  hero.style.touchAction='pan-y';
+  const esc=s=>String(s).replace(/"/g,'&quot;');
+  const W=()=>Math.round(innerWidth*1.05);
+  function paint(){if(img)img.src=list[i];if(dots)[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}
+  function auto(){clearTimeout(timer);if(n>1&&!reduce)timer=setTimeout(()=>{if(document.hidden||busy||drag){auto();return}slideTo(i+1,1,0)},4500)}
+  async function slideTo(k,dir,from){
+    if(busy||n<2)return;busy=true;clearTimeout(timer);
+    const w=W(),k2=(k%n+n)%n,de=document.documentElement,ox=de.style.overflowX;
+    de.style.overflowX='clip';
+    const pre=new Image();pre.src=list[k2];
+    const a=hero.animate([{transform:'translateX('+(from||0)+'px)'},{transform:'translateX('+(-dir*w)+'px)'}],{duration:reduce?1:320,easing:OUT,fill:'forwards'});
+    await a.finished.catch(()=>{});
+    try{await pre.decode()}catch(e){}
+    i=k2;paint();
+    const b=hero.animate([{transform:'translateX('+(dir*w)+'px)'},{transform:'translateX(0px)'}],{duration:reduce?1:420,easing:IN,fill:'forwards'});
+    await b.finished.catch(()=>{});
+    hero.style.transform='';a.cancel();b.cancel();de.style.overflowX=ox;busy=false;auto();
+  }
+  window.heroNext=()=>slideTo(i+1,1,0);
+  window.setBanners=function(l){
+    list=(l&&l.length)?l.map(String):['./hero-atlantex.png'];n=list.length;i=0;
+    box.innerHTML='<div class="hbt"><img src="'+esc(list[0])+'" alt="Banner Atlantex" decoding="async" draggable="false"></div>'+(n>1?'<div class="hbd">'+list.map(()=>'<i></i>').join('')+'</div>':'');
+    img=box.querySelector('img');dots=box.querySelector('.hbd');
+    paint();auto();list.slice(1).forEach(u=>{const p=new Image();p.src=u});
   };
-  box.addEventListener('pointerdown',e=>{sx=e.clientX;clearInterval(timer)});
-  box.addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(n>1&&Math.abs(d)>40)go(i+(d<0?1:-1));auto()});
-  box.addEventListener('pointercancel',()=>{sx=null;auto()});
+  hero.addEventListener('pointerdown',e=>{
+    if(busy||n<2||(e.pointerType==='mouse'&&e.button!==0))return;
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId,on:false,dx:0};clearTimeout(timer);
+  });
+  hero.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.on){
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){drag.on=true;try{hero.setPointerCapture(e.pointerId)}catch(_){}}
+      else if(Math.abs(dy)>10){drag=null;auto();return}
+      else return;
+    }
+    drag.dx=dx;hero.style.transform='translateX('+dx+'px)';
+  });
+  function end(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    const d=drag;drag=null;
+    if(!d.on){auto();return}
+    moved=true;setTimeout(()=>{moved=false},80);
+    if(Math.abs(d.dx)>Math.min(90,innerWidth*.2)){slideTo(i+(d.dx<0?1:-1),d.dx<0?1:-1,d.dx)}
+    else{const a=hero.animate([{transform:'translateX('+d.dx+'px)'},{transform:'translateX(0px)'}],{duration:300,easing:IN,fill:'forwards'});a.finished.catch(()=>{}).then(()=>{hero.style.transform='';a.cancel();auto()})}
+  }
+  hero.addEventListener('pointerup',end);
+  hero.addEventListener('pointercancel',end);
+  hero.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
   setBanners([]);
 })();
 </script>
+
 
 <!-- === TAMBAHAN KATEGORI IKON (Populer, Baru, kategori dari Sheet) === -->
 <style>
