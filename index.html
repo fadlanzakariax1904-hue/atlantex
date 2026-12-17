@@ -1795,11 +1795,11 @@ body[data-v=home] #mbr{display:block!important}
   const lsGet=()=>{try{return localStorage.getItem(LS)||''}catch(e){return ''}};
   const lsSet=v=>{try{v?localStorage.setItem(LS,v):localStorage.removeItem(LS)}catch(e){}};
   let tiers=[{nama:'Silver',min:50,order:5,potongan:1000,bonus:''},{nama:'Gold',min:200,order:10,potongan:2000,bonus:''},{nama:'Platinum',min:500,order:20,potongan:2500,bonus:'Prioritas stok'}];
-  let hari=180,me=null,sel=1,busy=false,errMsg='';
+  let me=null,sel=1,busy=false,errMsg='';
 
   function post(b){return fetch(S.sheetApiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json())}
-  function take(r){if(r&&r.tiers&&r.tiers.length)tiers=r.tiers;if(r&&r.hari)hari=r.hari}
-  const bulan=()=>Math.round(hari/30)+' bulan';
+  function take(r){if(r&&r.tiers&&r.tiers.length)tiers=r.tiers}
+  const tgl=s=>{const m=String(s||'').split('-');const n=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return m.length===3?(+m[2])+' '+n[+m[1]-1]:''};
 
   /* ================= BERANDA ================= */
   let sec,count=0;
@@ -1808,11 +1808,12 @@ body[data-v=home] #mbr{display:block!important}
     (function f(t){if(id!==count)return;const k=Math.min(1,(t-t0)/ms),v=to*(1-Math.pow(1-k,3));el.firstChild.nodeValue=Math.round(v).toLocaleString('id-ID');if(k<1)requestAnimationFrame(f)})(t0);
   }
   function benefits(t,i){
-    const l=[`Potongan <b>${rp(t.potongan)}</b> per kg/meter di <b>setiap order</b> selama level terjaga.`,
-      `Syarat level: total belanja <b>${fq(t.min)} kg/meter</b> dalam ${bulan()} terakhir. Belanja nyicil tetap dijumlahkan.`,
+    const l=[`Potongan <b>${rp(t.potongan)}</b> per kg/meter di <b>setiap order</b> sepanjang bulan.`,
+      `Cara dapat: total belanja <b>${fq(t.min)} kg/meter dalam 1 bulan</b>. Belanja nyicil tetap dijumlahkan.`,
+      `Capai targetnya bulan ini, potongan berlaku <b>penuh bulan depan</b>.`,
       `Potongan berlaku untuk order minimal <b>${fq(t.order)} kg/meter</b>.`];
     if(t.bonus)l.push(`Bonus: <b>${esc(t.bonus)}</b>.`);
-    l.push(i<tiers.length-1?'Makin banyak belanja, level naik otomatis ke '+esc(tiers[i+1].nama)+'.':'Level tertinggi Atlantex.');
+    l.push(i<tiers.length-1?'Capai target bulan berikutnya lagi agar potongan terus berlanjut, atau naik ke '+esc(tiers[i+1].nama)+'.':'Level tertinggi Atlantex.');
     return l;
   }
   function paintCard(anim){
@@ -1827,7 +1828,7 @@ body[data-v=home] #mbr{display:block!important}
     if(anim){c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}
   }
   function build(){
-    sec.innerHTML=`<div class="mb-head"><small>Member Atlantex</small><h2>Makin Banyak Belanja, Makin Hemat</h2><p>Level naik otomatis dari total belanja ${bulan()} terakhir. Belanja nyicil juga dihitung.</p></div>
+    sec.innerHTML=`<div class="mb-head"><small>Member Atlantex</small><h2>Makin Banyak Belanja, Makin Hemat</h2><p>Capai target belanja dalam 1 bulan, bulan berikutnya Anda dapat potongan member. Belanja nyicil juga dihitung.</p></div>
 <div class="mb-tabs" role="tablist">${tiers.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'">'+esc(t.nama)+'</button>').join('')}<i style="width:calc((100% - 8px)/${tiers.length})"></i></div>
 <div class="mb-hol"><div class="mb-card" data-t="${sel}"><div class="mb-brand"><b>A</b>ATLANTEX · MEMBER</div><div class="mb-lab">POTONGAN</div><div class="mb-big"><span class="mb-num">0</span><small>/ kg</small></div><div class="mb-min"></div><div class="mb-vert"></div></div></div>
 <ul class="mb-ben"></ul>
@@ -1847,11 +1848,12 @@ body[data-v=home] #mbr{display:block!important}
   function drawMe(){
     const box=sec&&sec.querySelector('#mbMe');if(!box)return;
     if(me&&me.valid){
-      const nx=me.next,base=me.idx>=0?tiers[me.idx].min:0,pct=nx?Math.max(3,Math.min(100,(me.total-base)/(nx.min-base)*100)):100;
-      box.innerHTML=`<div class="mb-res"><div class="t"><b>Halo ${esc(me.nama)}, ${me.level?'Anda '+esc(me.level):'belum ada level'}</b><button type="button" id="mbOut">Keluar</button></div><div class="mb-bar"><i></i></div><p>Total belanja ${bulan()} terakhir: <b>${fq(me.total)} kg/meter</b>. ${nx?'Tambah <b>'+fq(nx.kurang)+' kg/meter</b> lagi untuk naik ke <b>'+esc(nx.nama)+'</b>.':'Anda di level tertinggi.'}</p>${me.level?'<p>Potongan Anda <b>'+rp(me.potongan)+'/kg</b>, otomatis di halaman produk untuk order minimal '+fq(me.order)+' kg/meter.</p>':''}<p style="margin-top:6px;font-size:12px">Kode: ${esc(me.kode)}</p></div>`;
+      const nx=me.next,base=me.calonIdx>=0?tiers[me.calonIdx].min:0,pct=nx?Math.max(3,Math.min(100,(me.total-base)/(nx.min-base)*100)):100;
+      const ct=me.calonIdx>=0?tiers[me.calonIdx]:null;
+      box.innerHTML=`<div class="mb-res"><div class="t"><b>Halo ${esc(me.nama)}${me.level?', potongan aktif: '+esc(me.level):''}</b><button type="button" id="mbOut">Keluar</button></div><div class="mb-bar"><i></i></div><p>Belanja bulan ini: <b>${fq(me.total)} kg/meter</b>. ${nx?'Tambah <b>'+fq(nx.kurang)+' kg/meter</b> lagi sebelum '+tgl(me.sampai)+' untuk target <b>'+esc(nx.nama)+'</b>.':'Target tertinggi sudah tercapai bulan ini.'}</p>${ct?'<p>Target <b>'+esc(ct.nama)+'</b> tercapai: bulan depan Anda dapat potongan <b>'+rp(ct.potongan)+'/kg</b>.</p>':''}${me.level?'<p>Potongan Anda bulan ini <b>'+rp(me.potongan)+'/kg</b> (dari capaian bulan lalu '+fq(me.prev)+' kg/meter), otomatis di halaman produk untuk order minimal '+fq(me.order)+' kg/meter.</p>':'<p>Belum ada potongan member bulan ini.</p>'}<p style="margin-top:6px;font-size:12px">Kode: ${esc(me.kode)}</p></div>`;
       requestAnimationFrame(()=>requestAnimationFrame(()=>{const i=box.querySelector('.mb-bar i');if(i)i.style.width=pct+'%'}));
       box.querySelector('#mbOut').onclick=()=>{me=null;lsSet('');drawMe();recalc()};
-      if(me.idx>=0&&sel!==me.idx&&!box.dataset.once){box.dataset.once=1;sel=me.idx;paintCard(true)}
+      const pick=me.idx>=0?me.idx:me.calonIdx;if(pick>=0&&sel!==pick&&!box.dataset.once){box.dataset.once=1;sel=pick;paintCard(true)}
     }else{
       box.innerHTML=`<h3>Cek level saya</h3><div class="mb-row"><input id="mbIn" placeholder="Kode member, mis. MBR-001A" autocomplete="off" autocapitalize="characters"><button type="button" id="mbGo">Cek</button></div><div class="mb-err" id="mbErr"${errMsg?'':' hidden'}>${esc(errMsg)}</div><p class="mbh">Belum punya kode? Setelah pesanan pertama selesai, admin memberi kode member lewat WhatsApp.</p>`;
       const go=()=>{const v=box.querySelector('#mbIn').value.trim().toUpperCase();if(v)setMember(v,box.querySelector('#mbErr'),box.querySelector('#mbGo'))};
@@ -1899,7 +1901,7 @@ body[data-v=home] #mbr{display:block!important}
     if(!me||!me.valid){if(!h.dataset.keep)h.hidden=true;return}
     h.hidden=false;const u=unit();
     let t='',c='mbh';
-    if(lastM.why==='belum'){t='Member '+me.kode+' belum punya level. Belanja '+fq(me.next?me.next.kurang:0)+' '+u+' lagi untuk Silver.'}
+    if(lastM.why==='belum'){t=me.calon?'Target '+me.calon+' sudah tercapai bulan ini, potongan member berlaku mulai bulan depan.':'Belum ada potongan member bulan ini. Belanja '+fq(me.next?me.next.kurang:0)+' '+u+' lagi bulan ini agar bulan depan dapat potongan '+(me.next?me.next.nama:'')+'.'}
     else if(lastM.why==='roll'){t='Potongan member tidak berlaku untuk harga roll.'}
     else if(lastM.why==='min'){t='Member '+me.level+': beli minimal '+fq(me.order)+' '+u+(lastM.qty>0?' (kurang '+fq(me.order-lastM.qty)+')':'')+' agar potongan '+rp(me.potongan)+'/'+u+' berlaku.'}
     else if(chosen){t='Member '+me.level+' terpasang: hemat '+rp(lastM.cut)+' ('+rp(me.potongan)+'/'+u+').';c+=' ok'}
@@ -1955,6 +1957,7 @@ body[data-v=home] #mbr{display:block!important}
 })();
 </script>
 <!-- === AKHIR TAMBAHAN MEMBER === -->
+
 
   
 </body>
