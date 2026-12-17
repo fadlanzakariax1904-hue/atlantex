@@ -1773,7 +1773,7 @@ body[data-v=home] #vcr{display:block!important}
   }
 
   /* ====== mulai ====== */
-  mountCard();observe();
+  window.ATX_VCI={terms:terms};mountCard();observe();
   const saved=lsGet();
   if(saved)apply(saved,false);
 })();
@@ -2004,6 +2004,163 @@ body[data-v=home] #mbr{display:block!important}
 </script>
 <!-- === AKHIR TAMBAHAN MEMBER === -->
 
+<!-- === TAMBAHAN ANIMASI SHARED ELEMENT (produk, voucher, member) === -->
+<style>
+/* ---------- beranda: voucher & member hanya menampilkan kartunya ---------- */
+#vcr .vc-how{display:none}
+#vcr .vcx{display:none}
+#vcr .vc-card{cursor:pointer}
+#mbr .mb-head p,#mbr .mb-ben,#mbr #mbMe,#mbr #mbJoin{display:none}
+/* ---------- tampilan penuh (kartu membesar) ---------- */
+.sx-sp{pointer-events:none}
+.sx-open{position:fixed!important;inset:0!important;z-index:120;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);margin:0!important;padding:calc(max(14px,env(safe-area-inset-top)) + 58px) max(var(--page-gutter,16px),calc((100% - 560px)/2)) 48px!important;display:block!important;border-radius:0}
+#vcr.sx-open .vc-how{display:grid}
+#vcr.sx-open .vcx{display:block}
+#mbr.sx-open .mb-head p{display:block}
+#mbr.sx-open .mb-ben{display:grid}
+#mbr.sx-open #mbMe{display:block}
+#mbr.sx-open #mbJoin{display:flex}
+#vcr.sx-open .vc-card{cursor:default}
+.vcx{margin:14px 4px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.vcx h4{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.vcx ul{margin:0;padding-left:18px;font-size:13px;line-height:1.7;color:var(--muted)}
+#vcr.sx-open .vc-how li{font-size:14px}
+#sxClose{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;z-index:130;display:none;place-items:center;width:44px;height:44px;border:0;border-radius:14px;background:#fff;color:var(--ink,#123057);box-shadow:0 2px 12px rgba(18,48,87,.22);cursor:pointer}
+#sxClose.on{display:grid}
+#sxClose svg{width:20px;height:20px}
+.sx-clone{position:fixed!important;margin:0!important;z-index:95;pointer-events:none;overflow:hidden;transform:none!important;box-shadow:0 12px 30px rgba(12,33,66,.25)}
+.sx-clone img{width:100%;height:100%;object-fit:cover;display:block}
+#ppGhost{position:fixed;z-index:92;top:0;bottom:0;left:50%;width:min(560px,100%);transform:translateX(-50%);overflow:hidden;background:var(--paper);box-shadow:0 0 60px rgba(18,48,87,.22);pointer-events:none}
+</style>
+<script>
+(function(){
+  'use strict';
+  const d=document,de=d.documentElement,pp=d.getElementById('pp');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E='cubic-bezier(.22,.8,.2,1)',DO=reduce?1:440,DC=reduce?1:360;
+  if(pp)pp.style.animation='none';
+
+  /* =============== 1. PRODUK: foto kartu berpindah jadi foto halaman produk =============== */
+  let last=null,was=pp?!pp.hidden:false,cleanup=null;
+  const mark=e=>{const c=e.target&&e.target.closest&&e.target.closest('#products .product,.tp-card');if(c)last={el:c,t:Date.now()}};
+  ['pointerdown','click','keydown'].forEach(t=>d.addEventListener(t,mark,true));
+  const cp=(r,P,rad)=>'inset('+(r.top-P.top)+'px '+(P.right-r.right)+'px '+(P.bottom-r.bottom)+'px '+(r.left-P.left)+'px round '+rad+')';
+  function makeClone(ph){
+    const cl=ph.cloneNode(true);cl.querySelectorAll('button').forEach(b=>b.remove());
+    cl.removeAttribute('id');cl.classList.add('sx-clone');return cl;
+  }
+  function setBox(cl,r,br){cl.style.left=r.left+'px';cl.style.top=r.top+'px';cl.style.width=r.width+'px';cl.style.height=r.height+'px';cl.style.borderRadius=br}
+  function openP(){
+    if(reduce||!last||Date.now()-last.t>900||!d.contains(last.el))return;
+    const ph=last.el.querySelector('.photo,.tp-photo'),tg=pp.querySelector('.pp-photo');
+    if(!ph||!tg)return;
+    const r0=ph.getBoundingClientRect(),r1=tg.getBoundingClientRect(),P=pp.getBoundingClientRect();
+    if(r0.width<8||r0.height<8)return;
+    const br0=getComputedStyle(ph).borderRadius||'16px',br1='0px 0px 32px 32px';
+    const cl=makeClone(ph);setBox(cl,r0,br0);d.body.appendChild(cl);tg.style.visibility='hidden';
+    const o={duration:DO,easing:E,fill:'forwards'};
+    const a1=cl.animate([{left:r0.left+'px',top:r0.top+'px',width:r0.width+'px',height:r0.height+'px',borderRadius:br0},{left:r1.left+'px',top:r1.top+'px',width:r1.width+'px',height:r1.height+'px',borderRadius:br1}],o);
+    const a2=pp.animate([{clipPath:cp(r0,P,'16px')},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],o);
+    let done=false;
+    const fin=()=>{if(done)return;done=true;tg.style.visibility='';cl.remove();try{a1.cancel();a2.cancel()}catch(e){}cleanup=null};
+    cleanup=fin;Promise.all([a1.finished,a2.finished]).then(fin,fin);
+  }
+  function closeP(){
+    if(cleanup)cleanup();
+    if(reduce||!last||!d.contains(last.el))return;
+    const ph=last.el.querySelector('.photo,.tp-photo');
+    if(!ph)return;
+    const r0=ph.getBoundingClientRect();
+    if(r0.bottom<0||r0.top>innerHeight)return;
+    /* halaman produk asli sudah disembunyikan; animasi tutup memakai salinannya supaya tidak terganggu kode lain */
+    const g=pp.cloneNode(true);g.id='ppGhost';g.removeAttribute('hidden');g.hidden=false;g.style.animation='none';
+    g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    d.body.appendChild(g);
+    const P=g.getBoundingClientRect(),tg=g.querySelector('.pp-photo');
+    const o={duration:DC,easing:E,fill:'forwards'};
+    const list=[];let cl=null;
+    if(tg){
+      const r1=tg.getBoundingClientRect();
+      if(r1.bottom>0&&r1.top<innerHeight){
+        cl=makeClone(ph);setBox(cl,r1,'0px 0px 32px 32px');d.body.appendChild(cl);tg.style.visibility='hidden';
+        list.push(cl.animate([{left:r1.left+'px',top:r1.top+'px',width:r1.width+'px',height:r1.height+'px',borderRadius:'0px 0px 32px 32px'},{left:r0.left+'px',top:r0.top+'px',width:r0.width+'px',height:r0.height+'px',borderRadius:getComputedStyle(ph).borderRadius||'16px'}],o));
+      }
+    }
+    list.push(g.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:cp(r0,P,'16px')}],o));
+    let done=false;
+    const fin=()=>{if(done)return;done=true;if(cl)cl.remove();g.remove();cleanup=null};
+    cleanup=fin;Promise.all(list.map(a=>a.finished)).then(fin,fin);
+  }
+  if(pp)new MutationObserver(()=>{
+    const now=!pp.hidden;
+    if(now===was)return;
+    was=now;now?openP():closeP();
+  }).observe(pp,{attributes:true,attributeFilter:['hidden']});
+
+  /* =============== 2 & 3. VOUCHER dan MEMBER: kartu membesar jadi layar penuh =============== */
+  let cur=null;
+  const btn=d.createElement('button');btn.id='sxClose';btn.type='button';btn.setAttribute('aria-label','Kembali');
+  btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';
+  d.body.appendChild(btn);
+
+  function openSec(sec,cardSel){
+    if(cur)return;
+    const card=sec.querySelector(cardSel);if(!card)return;
+    const r0=card.getBoundingClientRect(),s0=sec.getBoundingClientRect(),mt=parseFloat(getComputedStyle(sec).marginTop)||0;
+    const sp=d.createElement('div');sp.className='sx-sp';sp.style.height=(s0.height+mt)+'px';sec.before(sp);
+    cur={sec,cardSel,sp,r0,off:(r0.top-s0.top)+mt,pushed:false};
+    try{history.pushState({sx:1},'');cur.pushed=true}catch(e){}
+    sec.classList.add('sx-open');de.style.overflow='hidden';sec.scrollTop=0;btn.classList.add('on');
+    const r1=card.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+    const o={duration:DO,easing:E};
+    sec.animate([{clipPath:'inset('+r0.top+'px '+(vw-r0.right)+'px '+(vh-r0.bottom)+'px '+r0.left+'px round 24px)'},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],o);
+    card.animate([{transform:'translate('+(r0.left-r1.left)+'px,'+(r0.top-r1.top)+'px)'},{transform:'none'}],o);
+    [...sec.children].forEach(el=>{if(el!==card&&!el.contains(card))el.animate([{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'none'}],{duration:DO,delay:reduce?0:140,easing:E,fill:'backwards'})});
+  }
+  function closeSec(){
+    if(!cur)return;
+    const c=cur;cur=null;
+    const sec=c.sec,card=sec.querySelector(c.cardSel),vw=innerWidth,vh=innerHeight;
+    const spr=c.sp.getBoundingClientRect(),T={top:spr.top+c.off,left:c.r0.left,w:c.r0.width,h:c.r0.height};
+    const fin=()=>{sec.classList.remove('sx-open');c.sp.remove();de.style.overflow='';btn.classList.remove('on');sec.getAnimations().forEach(a=>a.cancel());if(card)card.getAnimations().forEach(a=>a.cancel())};
+    if(reduce||!card){fin();return}
+    const r1=card.getBoundingClientRect(),o={duration:DC,easing:E,fill:'forwards'};
+    const a=sec.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:'inset('+T.top+'px '+(vw-T.left-T.w)+'px '+(vh-T.top-T.h)+'px '+T.left+'px round 24px)'}],o);
+    card.animate([{transform:'none'},{transform:'translate('+(T.left-r1.left)+'px,'+(T.top-r1.top)+'px)'}],o);
+    [...sec.children].forEach(el=>{if(el!==card&&!el.contains(card))el.animate([{opacity:1},{opacity:0}],{duration:DC*.5,easing:'ease-out',fill:'forwards'})});
+    a.finished.then(fin,fin);
+  }
+  function closeUI(){if(!cur)return;if(cur.pushed){cur.pushed=false;history.back()}else closeSec()}
+  btn.addEventListener('click',closeUI);
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'&&cur)closeUI()});
+  addEventListener('popstate',()=>{if(cur){cur.pushed=false;closeSec()}});
+  addEventListener('hashchange',()=>{if(cur){cur.pushed=false;closeSec()}});
+
+  d.addEventListener('click',e=>{
+    const t=e.target;if(!t.closest||cur)return;
+    const v=t.closest('#vcr .vc-card');
+    if(v&&!t.closest('[data-vc=copy]')){e.preventDefault();e.stopPropagation();openSec(d.getElementById('vcr'),'.vc-card');return}
+    const m=t.closest('#mbr .mb-card');
+    if(m){e.preventDefault();e.stopPropagation();openSec(d.getElementById('mbr'),'.mb-hol')}
+  },true);
+
+  /* syarat & ketentuan voucher dipasang di bawah langkah-langkah (hanya tampil di layar penuh) */
+  function terms(){
+    const sec=d.getElementById('vcr');if(!sec||sec.querySelector('.vcx'))return;
+    const t=window.ATX_VCI&&window.ATX_VCI.terms?window.ATX_VCI.terms():null;
+    if(!t||!t.length)return;
+    const x=d.createElement('div');x.className='vcx';
+    x.innerHTML='<h4>Syarat &amp; ketentuan</h4><ul>'+t.map(s=>'<li>'+String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</li>').join('')+'</ul>';
+    sec.appendChild(x);
+  }
+  (function watch(){
+    const sec=d.getElementById('vcr');
+    if(!sec){setTimeout(watch,400);return}
+    new MutationObserver(terms).observe(sec,{childList:true});terms();
+  })();
+})();
+</script>
+<!-- === AKHIR TAMBAHAN ANIMASI === -->
 
   
 </body>
