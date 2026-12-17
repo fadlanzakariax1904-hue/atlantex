@@ -1158,6 +1158,7 @@ decorate();
   let items=[],tiers=[],bulan='',cur=null;
   const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
   const fmt=n=>(Math.round(n*100)/100).toLocaleString('id-ID');
+  const tglId=s=>{const m=String(s||'').split('-');const n=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return m.length===3?(+m[2])+' '+n[+m[1]-1]:''};
   const lvl=t=>{let i=-1;tiers.forEach((x,k)=>{if(t>=x.min)i=k});return i};
   const lname=i=>i>=0?tiers[i].nama:'Belum level';
   const siteUrl=()=>location.origin+'/';
@@ -1167,7 +1168,7 @@ decorate();
   document.body.insertAdjacentHTML('beforeend',`
 <dialog id="mbA" class="wide"><div class="box">
 <h2>Member Atlantex</h2>
-<p class="hint">Target dihitung per <b>bulan kalender</b>: level yang dicapai bulan ini menjadi potongan member <b>bulan depan</b>. Anda hanya mencatat setiap pesanan yang selesai, jangan menghitung total sendiri.</p>
+<p class="hint">Target dihitung per <b>bulan kalender</b>: begitu target tercapai, potongan member <b>langsung aktif</b> dan berlaku sampai <b>akhir bulan depan</b>. Anda hanya mencatat setiap pesanan yang selesai, jangan menghitung total sendiri.</p>
 <div class="msum" id="mbSum"></div>
 <div class="mtool"><input id="mbQ" type="search" placeholder="Cari nama, kode, atau nomor WhatsApp…"><button class="btn" id="mbNew" type="button">+ Member baru</button><button class="btn" id="mbRem" type="button">Pengingat WhatsApp</button></div>
 <div id="mbList"></div>
@@ -1208,7 +1209,7 @@ decorate();
       const nx=m.next,base=m.calonIdx>=0?tiers[m.calonIdx].min:0;
       const pct=nx?Math.max(0,Math.min(100,(m.total-base)/(nx.min-base)*100)):100;
       return `<div class="mrow" data-code="${esc(m.kode)}"><div><b>${esc(m.nama)}</b><small>${esc(m.kode)} · <a href="https://wa.me/${esc(String(m.wa).replace(/\D/g,''))}" target="_blank" rel="noopener">${esc(m.wa)}</a></small></div>
-<div><span class="mbdg L${m.idx}">${m.level?'Aktif: '+esc(m.level):'Belum ada potongan'}</span><span>Bulan ini ${fmt(m.total)} kg/meter</span><div class="mprog"><i style="width:${pct}%"></i></div><small>${nx?'Kurang '+fmt(nx.kurang)+' untuk target '+esc(nx.nama):'Target tertinggi tercapai'}${m.calon?' · calon bulan depan: <b>'+esc(m.calon)+'</b>':''} · bulan lalu ${fmt(m.prev)}${m.last?' · terakhir beli '+esc(m.last):''}</small></div>
+<div><span class="mbdg L${m.idx}">${m.level?'Aktif: '+esc(m.level):'Belum ada potongan'}</span><span>Bulan ini ${fmt(m.total)} kg/meter</span><div class="mprog"><i style="width:${pct}%"></i></div><small>${nx?'Kurang '+fmt(nx.kurang)+' untuk target '+esc(nx.nama):'Target tertinggi tercapai'}${m.berlaku?' · berlaku sampai <b>'+esc(tglId(m.berlaku))+'</b>':''} · bulan lalu ${fmt(m.prev)}${m.last?' · terakhir beli '+esc(m.last):''}</small></div>
 <div class="mact"><button class="pri" data-a="order" type="button">+ Catat order</button><button data-a="his" type="button">Riwayat</button><button data-a="wa" type="button">Kirim kode</button></div></div>`;
     }).join('')||'<div class="empty" style="padding:16px">Belum ada member. Klik “+ Member baru”.</div>';
   }
@@ -1255,13 +1256,13 @@ decorate();
     const q=pq2($('#mbOq').value),p=$('#mbOp');
     if(!cur)return;
     const mo=String($('#mbOd').value||'').slice(0,7);
-    if(!(q>0)){p.className='mprev';p.textContent='Bulan ini: '+fmt(cur.total)+' kg/meter'+(cur.calon?' (target '+cur.calon+' tercapai)':'')+'. Isi jumlah untuk melihat pengaruhnya.';return}
+    if(!(q>0)){p.className='mprev';p.textContent='Bulan ini: '+fmt(cur.total)+' kg/meter'+(cur.level?' · potongan aktif: '+cur.level:'')+'. Isi jumlah untuk melihat pengaruhnya.';return}
     if(mo===bulan){
-      const t=cur.total+q,ni=lvl(t),up=ni>cur.calonIdx;
+      const t=cur.total+q,ni=lvl(t),nb=Math.max(ni,cur.idx),up=nb>cur.idx;
       p.className='mprev'+(up?' up':'');
-      p.textContent='Total bulan ini: '+fmt(t)+' kg/meter → target '+(ni>=0?tiers[ni].nama+' tercapai, potongan berlaku bulan depan':'belum mencapai Silver')+(up?' (NAIK!)':'')+(ni<tiers.length-1?'. Kurang '+fmt(tiers[ni+1].min-t)+' lagi untuk '+tiers[ni+1].nama+'.':'.');
+      p.textContent='Total bulan ini: '+fmt(t)+' kg/meter → '+(ni>=0?'target '+tiers[ni].nama+' tercapai, potongan LANGSUNG AKTIF sampai akhir bulan depan':(cur.idx>=0?'potongan tetap '+cur.level:'belum mencapai Silver'))+(up?' (NAIK!)':'')+(ni<tiers.length-1?'. Kurang '+fmt(tiers[ni+1].min-t)+' lagi untuk '+tiers[ni+1].nama+'.':'.');
     }else if(mo===prevKey(bulan)){
-      const t=cur.prev+q,ni=lvl(t);
+      const t=cur.prev+q,ni=lvl(Math.max(t,cur.total));
       p.className='mprev';
       p.textContent='Tanggal ini masuk hitungan BULAN LALU: total '+fmt(t)+' kg/meter → potongan bulan ini: '+(ni>=0?tiers[ni].nama:'belum ada')+'.';
     }else{
@@ -1282,13 +1283,12 @@ decorate();
     const b=$('#mbOs');b.disabled=true;
     try{
       const r=await call({action:'member_order',code:cur.kode,qty:q,tanggal:$('#mbOd').value,catatan:$('#mbOc').value,force:!!force});
-      toast('Tersimpan. Bulan ini '+fmt(r.after.total)+' · calon '+(r.after.calon||'belum ada'));
+      toast('Tersimpan. Bulan ini '+fmt(r.after.total)+' · potongan '+(r.after.level||'belum ada'));
       const a=r.after;
       $('#mbOs').hidden=true;$('#mbOp').hidden=true;$('#mbOx').textContent='Selesai';
-      const ct=a.calonIdx>=0?tiers[a.calonIdx]:null;
-      const msg=r.naik?`Selamat ${a.nama}! Total belanja bulan ini ${fmt(a.total)} kg/meter, target ${a.calon} tercapai. Bulan depan Anda mendapat potongan Rp ${fmt(ct.potongan)} per kg/meter (minimal beli ${fmt(ct.order)}). Kode: ${a.kode}`:`Terima kasih ${a.nama}. Total belanja Anda bulan ini ${fmt(a.total)} kg/meter${a.next?'. Tambah '+fmt(a.next.kurang)+' lagi sebelum akhir bulan untuk target '+a.next.nama+' (potongan berlaku bulan depan)':''}. Kode: ${a.kode}`;
+      const msg=r.naikSekarang?`Selamat ${a.nama}! Total belanja bulan ini ${fmt(a.total)} kg/meter, member ${a.level} langsung aktif. Potongan Rp ${fmt(a.potongan)} per kg/meter (minimal beli ${fmt(a.order)}) berlaku sampai ${tglId(a.berlaku)}. Kode: ${a.kode}`:`Terima kasih ${a.nama}. Total belanja Anda bulan ini ${fmt(a.total)} kg/meter${a.level?' (member '+a.level+' aktif sampai '+tglId(a.berlaku)+')':''}${a.next?'. Tambah '+fmt(a.next.kurang)+' lagi sebelum akhir bulan untuk member '+a.next.nama+', potongan langsung aktif':''}. Kode: ${a.kode}`;
       $('#mbOr').hidden=false;
-      $('#mbOr').innerHTML=`<div class="mprev ${r.naik?'up':''}">${r.naik?'🎉 Target <b>'+esc(a.calon)+'</b> tercapai, potongan berlaku bulan depan! ':''}Total bulan ini <b>${fmt(a.total)}</b> kg/meter${a.calon&&!r.naik?' · calon bulan depan: '+esc(a.calon):''}</div><a class="mwa" target="_blank" rel="noopener" href="${esc(waUrl(a.wa,msg))}">Kabari pelanggan via WhatsApp</a>`;
+      $('#mbOr').innerHTML=`<div class="mprev ${r.naikSekarang?'up':''}">${r.naikSekarang?'🎉 Naik ke <b>'+esc(a.level)+'</b>, potongan langsung aktif sampai '+esc(tglId(a.berlaku))+'! ':''}Total bulan ini <b>${fmt(a.total)}</b> kg/meter${a.level&&!r.naikSekarang?' · potongan aktif: '+esc(a.level):''}</div><a class="mwa" target="_blank" rel="noopener" href="${esc(waUrl(a.wa,msg))}">Kabari pelanggan via WhatsApp</a>`;
       load();
     }catch(e){
       b.disabled=false;
@@ -1319,20 +1319,19 @@ decorate();
     $('#mbRl').innerHTML=r.items.map(x=>`<div class="mh ${x.dihitung?'':'old'}" data-row="${x._row}"><span>${esc(x.tanggal)}</span><b>${fmt(x.qty)}</b><span>${esc(x.catatan)||'<small>–</small>'}${x.dihitung?'':' <small>(tidak berpengaruh)</small>'}</span><button type="button" data-del>Hapus</button></div>`).join('')||'<div class="empty" style="padding:16px">Belum ada pesanan tercatat.</div>'}
 
   /* ---------- pengingat WhatsApp ---------- */
-  const TPL0='Hai ka {nama} 👋\nKamu telah berbelanja {total} kg/meter bulan ini. Selesaikan {kurang} kg/meter lagi sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏';
+  const TPL0='Hai ka {nama} 👋\nKamu telah berbelanja {total} kg/meter bulan ini. Selesaikan {kurang} kg/meter lagi sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun, langsung aktif begitu target tercapai dan berlaku sampai akhir bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏';
   const tplGet=()=>{try{return localStorage.getItem('atx_mb_tpl')||TPL0}catch(e){return TPL0}};
   const tplSet=v=>{try{v&&v!==TPL0?localStorage.setItem('atx_mb_tpl',v):localStorage.removeItem('atx_mb_tpl')}catch(e){}};
   const sentKey=()=>'atx_mb_rem_'+bulan;
   const sentGet=()=>{try{return JSON.parse(localStorage.getItem(sentKey())||'[]')}catch(e){return []}};
   const sentAdd=c=>{try{const s=sentGet();if(s.indexOf(c)<0)s.push(c);localStorage.setItem(sentKey(),JSON.stringify(s))}catch(e){}};
-  const tglId=s=>{const m=String(s||'').split('-');const n=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];return m.length===3?(+m[2])+' '+n[+m[1]-1]:''};
   let pf='todo';
   const fill=(s,o)=>Object.keys(o).reduce((a,k)=>a.split('{'+k+'}').join(o[k]),s);
   function remMsg(m){
     const tg=m.next?tiers.find(x=>x.nama===m.next.nama):null;
     const base={nama:m.nama,total:fmt(m.total),kurang:m.next?fmt(m.next.kurang):'0',target:m.next?m.next.nama:(m.calon||''),potongan:tg?fmt(tg.potongan):'',sampai:tglId(m.sampai),kode:m.kode};
-    if(!m.next){const ct=m.calonIdx>=0?tiers[m.calonIdx]:null;return `Hai ka ${m.nama} 👋\nKeren! Belanja Anda bulan ini ${fmt(m.total)} kg/meter dan target tertinggi (${m.calon}) sudah tercapai. Bulan depan Anda dapat potongan Rp ${fmt(ct?ct.potongan:0)} per kg/meter untuk barang apa pun.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`}
-    if(!(m.total>0))return fill(`Hai ka {nama} 👋\nBulan ini kamu belum berbelanja. Belanja {kurang} kg/meter sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`,base);
+    if(!m.next){const ct=m.calonIdx>=0?tiers[m.calonIdx]:null;return `Hai ka ${m.nama} 👋\nKeren! Belanja Anda bulan ini ${fmt(m.total)} kg/meter dan target tertinggi (${m.calon}) sudah tercapai. Potongan Rp ${fmt(ct?ct.potongan:0)} per kg/meter untuk barang apa pun aktif sampai ${tglId(m.berlaku)}.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`}
+    if(!(m.total>0))return fill(`Hai ka {nama} 👋\nBulan ini kamu belum berbelanja. Belanja {kurang} kg/meter sebelum {sampai} untuk menjadi member {target} dan dapatkan potongan Rp {potongan} per kg/meter untuk barang apa pun, langsung aktif sampai akhir bulan depan.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`,base);
     return fill(tplGet(),base);
   }
   function drawRem(){
