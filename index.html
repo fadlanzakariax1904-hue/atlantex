@@ -2122,7 +2122,7 @@ body[data-v=home] #mbr{display:block!important}
     const c=cur;cur=null;
     const sec=c.sec,card=sec.querySelector(c.cardSel),vw=innerWidth,vh=innerHeight;
     const spr=c.sp.getBoundingClientRect(),T={top:spr.top+c.off,left:c.r0.left,w:c.r0.width,h:c.r0.height};
-    const fin=()=>{sec.classList.remove('sx-open');c.sp.remove();de.style.overflow='';btn.classList.remove('on');sec.getAnimations().forEach(a=>a.cancel());if(card)card.getAnimations().forEach(a=>a.cancel())};
+    const fin=()=>{sec.classList.remove('sx-open');c.sp.remove();de.style.overflow='';btn.classList.remove('on');sec.getAnimations({subtree:true}).forEach(a=>a.cancel());if(card)card.getAnimations().forEach(a=>a.cancel())};
     if(reduce||!card){fin();return}
     const r1=card.getBoundingClientRect(),o={duration:DC,easing:E,fill:'forwards'};
     const a=sec.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:'inset('+T.top+'px '+(vw-T.left-T.w)+'px '+(vh-T.top-T.h)+'px '+T.left+'px round 24px)'}],o);
