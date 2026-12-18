@@ -976,7 +976,7 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
 </script>
 
 <script>
-/* Hero slider: seluruh kartu hero ikut bergeser mengikuti jari sampai keluar layar, lalu kartu berikutnya masuk dari sisi lain */
+/* Hero slider: kartu hero bergeser mengikuti jari dan kartu berikutnya langsung ikut di sampingnya */
 (function(){
   const box=document.getElementById('hbn');if(!box)return;
   const hero=box.closest('.hero')||document.querySelector('.hero');if(!hero)return;
@@ -985,21 +985,31 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
   let list=[],n=0,i=0,timer=0,busy=false,img=null,dots=null,drag=null,moved=false;
   hero.style.touchAction='pan-y';
   const esc=s=>String(s).replace(/"/g,'&quot;');
-  const W=()=>Math.round(innerWidth*1.05);
+  const GAP=14;let ghost=null,gside=0,ox0='';
+  function mkGhost(side){
+    killGhost();const r=hero.getBoundingClientRect(),k=((i+side)%n+n)%n,g=hero.cloneNode(true);
+    g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.setAttribute('aria-hidden','true');
+    const im=g.querySelector('.hbt img');if(im)im.src=list[k];
+    const ds=g.querySelector('.hbd');if(ds)[...ds.children].forEach((x,j)=>x.classList.toggle('on',j===k));
+    g.style.cssText+=';position:fixed;margin:0;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none;z-index:6;transform:none';
+    hero.after(g);ghost=g;gside=side;
+  }
+  function killGhost(){if(ghost){ghost.getAnimations().forEach(a=>a.cancel());ghost.remove();ghost=null;gside=0}}
+  const DIST=()=>Math.round(hero.getBoundingClientRect().width+GAP);
+  function lock(){const de=document.documentElement;if(!ox0)ox0=de.style.overflowX||'-';de.style.overflowX='clip'}
+  function unlock(){const de=document.documentElement;de.style.overflowX=ox0==='-'?'':ox0;ox0=''}
   function paint(){if(img)img.src=list[i];if(dots)[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i))}
   function auto(){clearTimeout(timer);if(n>1&&!reduce)timer=setTimeout(()=>{if(document.hidden||busy||drag){auto();return}slideTo(i+1,1,0)},4500)}
   async function slideTo(k,dir,from){
     if(busy||n<2)return;busy=true;clearTimeout(timer);
-    const w=W(),k2=(k%n+n)%n,de=document.documentElement,ox=de.style.overflowX;
-    de.style.overflowX='clip';
-    const pre=new Image();pre.src=list[k2];
-    const a=hero.animate([{transform:'translateX('+(from||0)+'px)'},{transform:'translateX('+(-dir*w)+'px)'}],{duration:reduce?1:320,easing:OUT,fill:'forwards'});
-    await a.finished.catch(()=>{});
-    try{await pre.decode()}catch(e){}
-    i=k2;paint();
-    const b=hero.animate([{transform:'translateX('+(dir*w)+'px)'},{transform:'translateX(0px)'}],{duration:reduce?1:420,easing:IN,fill:'forwards'});
-    await b.finished.catch(()=>{});
-    hero.style.transform='';a.cancel();b.cancel();de.style.overflowX=ox;busy=false;auto();
+    const k2=(k%n+n)%n;lock();
+    const pre=new Image();pre.src=list[k2];try{await pre.decode()}catch(e){}
+    if(!ghost||gside!==dir){mkGhost(dir);const im=ghost.querySelector('.hbt img');if(im)im.src=list[k2]}
+    const D=DIST(),o={duration:reduce?1:420,easing:IN,fill:'forwards'};
+    const a=hero.animate([{transform:'translateX('+(from||0)+'px)'},{transform:'translateX('+(-dir*D)+'px)'}],o);
+    const b=ghost.animate([{transform:'translateX('+((from||0)+dir*D)+'px)'},{transform:'translateX(0px)'}],o);
+    await Promise.all([a.finished,b.finished]).catch(()=>{});
+    i=k2;paint();hero.style.transform='';a.cancel();killGhost();unlock();busy=false;auto();
   }
   window.heroNext=()=>slideTo(i+1,1,0);
   window.setBanners=function(l){
@@ -1020,7 +1030,8 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
       else if(Math.abs(dy)>10){drag=null;auto();return}
       else return;
     }
-    drag.dx=dx;hero.style.transform='translateX('+dx+'px)';
+    drag.dx=dx;lock();const sd=dx<0?1:-1;if(gside!==sd)mkGhost(sd);
+    hero.style.transform='translateX('+dx+'px)';ghost.style.transform='translateX('+(dx+sd*DIST())+'px)';
   });
   function end(e){
     if(!drag||e.pointerId!==drag.id)return;
@@ -1028,7 +1039,7 @@ d.querySelectorAll('.bnav a').forEach((a,i)=>a.innerHTML=ic(LU[i]));
     if(!d.on){auto();return}
     moved=true;setTimeout(()=>{moved=false},80);
     if(Math.abs(d.dx)>Math.min(90,innerWidth*.2)){slideTo(i+(d.dx<0?1:-1),d.dx<0?1:-1,d.dx)}
-    else{const a=hero.animate([{transform:'translateX('+d.dx+'px)'},{transform:'translateX(0px)'}],{duration:300,easing:IN,fill:'forwards'});a.finished.catch(()=>{}).then(()=>{hero.style.transform='';a.cancel();auto()})}
+    else{const D=DIST(),sd=gside||1,o={duration:300,easing:IN,fill:'forwards'},a=hero.animate([{transform:'translateX('+d.dx+'px)'},{transform:'translateX(0px)'}],o);if(ghost)ghost.animate([{transform:'translateX('+(d.dx+sd*D)+'px)'},{transform:'translateX('+(sd*D)+'px)'}],o);a.finished.catch(()=>{}).then(()=>{hero.style.transform='';a.cancel();killGhost();unlock();auto()})}
   }
   hero.addEventListener('pointerup',end);
   hero.addEventListener('pointercancel',end);
@@ -1390,7 +1401,7 @@ html.cursor-ready #pp a,html.cursor-ready #pp button{cursor:pointer}
       :`<div class="pp-pl">Harga</div><div class="pp-pv">Konfirmasi harga</div>`;
     const rng=(t,i)=>{const nx=tiers[i+1];if(!nx)return`Mulai ${fq(t.min||1)} ${u}`;return i===0?`Di bawah ${fq(nx.min)} ${u}`:`Mulai ${fq(t.min)} ${u}`};
     const tierHtml=tiers.length>1?`<section><h2>Daftar harga</h2><div class="pp-tiers">${tiers.map((t,i)=>`<button type="button" class="pp-tr" data-i="${i}"><span><b>${esc(t.label)}</b><small>${esc(rng(t,i))}</small></span><span class="pp-tp">${dc?`<s>${rp(t.price)}</s>`:''}${rp(eff(t.price,dc))}/${esc(u)}</span></button>`).join('')}</div></section>`:'';
-    const colHtml=vars.length>1?`<section><h2>Pilih warna</h2><div class="pp-cols">${vars.map(v=>`<button type="button" class="pp-vc${v===p?' on':''}" data-code="${esc(v.code)}"><span class="im">${sm(v)?`<img src="${esc(sm(v))}" alt="" loading="lazy">`:''}</span><span>${esc(vl(v))}</span></button>`).join('')}</div></section>`:'';
+    const colHtml=vars.length>1?`<section><h2>Pilih warna</h2><div class="pp-cols">${vars.map(v=>`<button type="button" class="pp-vc${v===p?' on':''}" data-vi="${vars.indexOf(v)}"><span class="im">${sm(v)?`<img src="${esc(sm(v))}" alt="" loading="lazy">`:''}</span><span>${esc(vl(v))}</span></button>`).join('')}</div></section>`:'';
     pp.innerHTML=`<div class="pp-bar"><div><button class="pp-ib" type="button" data-pp="back" aria-label="Kembali">${BACK}</button><div><button class="pp-ib${fav?' on':''}" type="button" data-pp="fav" aria-label="Favorit">${HEART}</button><button class="pp-ib" type="button" data-pp="share" aria-label="Bagikan">${SHARE}</button></div></div></div>
 <div class="pp-photo">${big(p)?`<img src="${esc(big(p))}" alt="${esc(p.name)}">`:`<div class="pp-ph">Foto produk belum ditambahkan<b>${esc(p.code)}</b></div>`}</div>
 <div class="pp-in">
@@ -1481,7 +1492,7 @@ ${p.description?`<section><h2>Deskripsi</h2><p class="pp-desc">${esc(p.descripti
     const a=e.target.closest('[data-pp]'),tr=e.target.closest('.pp-tr'),vc=e.target.closest('.pp-vc');
     if(tr){const t=tiers[+tr.dataset.i];qty=t.min>=1?t.min:1;g('ppQ').value=fi(qty);calc();return}
     if(vc){
-      const v=find(vc.dataset.code);
+      const v=pool().filter(x=>norm(x.name)===norm(cur.name))[+vc.dataset.vi];
       if(v){cur=v;draw();history.replaceState(null,'','#/p/'+encodeURIComponent(v.code))}
       return;
     }
