@@ -1162,6 +1162,11 @@ decorate();
   const lvl=t=>{let i=-1;tiers.forEach((x,k)=>{if(t>=x.min)i=k});return i};
   const lname=i=>i>=0?tiers[i].nama:'Belum level';
   const siteUrl=()=>location.origin+'/';
+  const ajak=m=>{const lv=m&&m.level&&m.potongan?m:null,nx=m&&m.next?m.next:null,L=[''];
+    if(lv){L.push('🛍️ Sayang banget kalau potongan *Rp '+fmt(lv.potongan)+' per kg/meter* member '+lv.level+' Anda tidak terpakai! Berlaku sampai *'+tglId(lv.berlaku)+'* untuk semua kain, minimal beli '+fmt(lv.order)+'. Yuk belanja lagi selagi potongannya masih aktif, stok favorit Anda siap 😍')}
+    else if(nx)L.push('✨ Makin banyak belanja, makin hemat! Capai target member '+nx.nama+' dan nikmati potongan di setiap pembelian. Yuk mulai dari koleksi terbaru kami 😍');
+    else L.push('✨ Yuk belanja lagi! Koleksi kain terbaru kami sudah menunggu Anda 😍');
+    L.push('Lihat koleksi: '+siteUrl());return L.join('\n\n')};
   const waUrl=(wa,msg)=>'https://wa.me/'+String(wa).replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
 
   $('#btnReload').insertAdjacentHTML('beforebegin','<button class="btn" id="btnMb" type="button">Member</button>');
@@ -1230,7 +1235,7 @@ decorate();
     if(b.dataset.a==='his')openHis(m);
     if(b.dataset.a==='wa')window.open(waUrl(m.wa,welcome(m)),'_blank','noopener');
   });
-  const welcome=m=>`Halo ${m.nama}, ini kode Member Atlantex Anda: ${m.kode}\nMasukkan kode itu di kolom voucher/member pada halaman produk (${siteUrl()}), potongan harga otomatis berlaku sesuai level Anda. Level dihitung per bulan: capai target bulan ini, potongannya berlaku bulan depan. Terima kasih sudah berbelanja di Atlantex!`;
+  const welcome=m=>`Halo ${m.nama}, ini kode Member Atlantex Anda: ${m.kode}\nMasukkan kode itu di kolom voucher/member pada halaman produk (${siteUrl()}), potongan harga otomatis berlaku sesuai level Anda. Level dihitung per bulan: capai target bulan ini, potongannya berlaku bulan depan. Terima kasih sudah berbelanja di Atlantex!`+ajak(m);
 
   /* ---------- member baru ---------- */
   $('#mbNew').onclick=()=>{$('#mbNn').value='';$('#mbNw').value='';$('#mbNe').hidden=true;$('#mbNf').hidden=false;$('#mbNr').hidden=true;$('#mbN').showModal();$('#mbNn').focus()};
@@ -1286,7 +1291,7 @@ decorate();
       toast('Tersimpan. Bulan ini '+fmt(r.after.total)+' · potongan '+(r.after.level||'belum ada'));
       const a=r.after;
       $('#mbOs').hidden=true;$('#mbOp').hidden=true;$('#mbOx').textContent='Selesai';
-      const msg=r.naikSekarang?`Selamat ${a.nama}! Total belanja bulan ini ${fmt(a.total)} kg/meter, member ${a.level} langsung aktif. Potongan Rp ${fmt(a.potongan)} per kg/meter (minimal beli ${fmt(a.order)}) berlaku sampai ${tglId(a.berlaku)}. Kode: ${a.kode}`:`Terima kasih ${a.nama}. Total belanja Anda bulan ini ${fmt(a.total)} kg/meter${a.level?' (member '+a.level+' aktif sampai '+tglId(a.berlaku)+')':''}${a.next?'. Tambah '+fmt(a.next.kurang)+' lagi sebelum akhir bulan untuk member '+a.next.nama+', potongan langsung aktif':''}. Kode: ${a.kode}`;
+      const msg=r.naikSekarang?`Selamat ${a.nama}! Total belanja bulan ini ${fmt(a.total)} kg/meter, member ${a.level} langsung aktif. Potongan Rp ${fmt(a.potongan)} per kg/meter (minimal beli ${fmt(a.order)}) berlaku sampai ${tglId(a.berlaku)}. Kode: ${a.kode}`:`Terima kasih ${a.nama}. Total belanja Anda bulan ini ${fmt(a.total)} kg/meter${a.level?' (member '+a.level+' aktif sampai '+tglId(a.berlaku)+')':''}${a.next?'. Tambah '+fmt(a.next.kurang)+' lagi sebelum akhir bulan untuk member '+a.next.nama+', potongan langsung aktif':''}. Kode: ${a.kode}`+ajak(a);
       $('#mbOr').hidden=false;
       $('#mbOr').innerHTML=`<div class="mprev ${r.naikSekarang?'up':''}">${r.naikSekarang?'🎉 Naik ke <b>'+esc(a.level)+'</b>, potongan langsung aktif sampai '+esc(tglId(a.berlaku))+'! ':''}Total bulan ini <b>${fmt(a.total)}</b> kg/meter${a.level&&!r.naikSekarang?' · potongan aktif: '+esc(a.level):''}</div><a class="mwa" target="_blank" rel="noopener" href="${esc(waUrl(a.wa,msg))}">Kabari pelanggan via WhatsApp</a>`;
       load();
@@ -1327,7 +1332,7 @@ decorate();
   const sentAdd=c=>{try{const s=sentGet();if(s.indexOf(c)<0)s.push(c);localStorage.setItem(sentKey(),JSON.stringify(s))}catch(e){}};
   let pf='todo';
   const fill=(s,o)=>Object.keys(o).reduce((a,k)=>a.split('{'+k+'}').join(o[k]),s);
-  function remMsg(m){
+  const remMsg=m=>remMsg0(m)+ajak(m);function remMsg0(m){
     const tg=m.next?tiers.find(x=>x.nama===m.next.nama):null;
     const base={nama:m.nama,total:fmt(m.total),kurang:m.next?fmt(m.next.kurang):'0',target:m.next?m.next.nama:(m.calon||''),potongan:tg?fmt(tg.potongan):'',sampai:tglId(m.sampai),kode:m.kode};
     if(!m.next){const ct=m.calonIdx>=0?tiers[m.calonIdx]:null;return `Hai ka ${m.nama} 👋\nKeren! Belanja Anda bulan ini ${fmt(m.total)} kg/meter dan target tertinggi (${m.calon}) sudah tercapai. Potongan Rp ${fmt(ct?ct.potongan:0)} per kg/meter untuk barang apa pun aktif sampai ${tglId(m.berlaku)}.\n\nTerima kasih sudah berbelanja di Atlantex! 🙏`}
